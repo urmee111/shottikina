@@ -92,7 +92,7 @@ function StepDetails({ step, canEdit, busyStep, onPass, onFail, onDueDate, onRec
         <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">{t('stepper.registrySource')}</p>
       )}
       {canEdit && step.status !== 'passed' && (
-        <div className={cn('flex gap-1.5', compact ? 'mt-2 flex-wrap justify-center' : 'mt-2.5')}>
+        <div className={cn('flex flex-wrap gap-1.5', compact ? 'mt-2 justify-center' : 'mt-2.5')}>
           {step.step_order === registryStage ? (
             <button
               type="button" disabled={busyStep !== null || !onRecheck} onClick={() => onRecheck(step)}
