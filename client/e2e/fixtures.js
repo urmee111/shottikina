@@ -58,6 +58,9 @@ export const test = base.extend({
       // first wait, so wait for the network to settle and repeat until a frame passes with nothing running.
       // Endless decorative loops are skipped because they never finish.
       await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+      // A slow response outlasts networkidle's timeout on a busy CI runner; until every spinner is gone a button
+      // can still be disabled (half-transparent) and start fading back in after the check below.
+      await page.waitForFunction(() => !document.querySelector('.animate-spin'), null, { timeout: 15000 }).catch(() => {});
       await page.evaluate(async () => {
         const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         for (let round = 0; round < 10; round += 1) {
@@ -74,7 +77,7 @@ export const test = base.extend({
         examples: nodes.slice(0, 6).map(node => ({ target: node.target.join(' '), detail: node.any[0]?.message })),
       })) });
       const blocking = violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
-        .map(({ id, impact, nodes }) => `${impact}:${id} (${nodes.length})`);
+        .map(({ id, impact, nodes }) => `${impact}:${id} (${nodes.length}) ${nodes.slice(0, 3).map(node => node.target.join(' ')).join(', ')}`);
       expect.soft(blocking, `serious or critical axe violations on ${label}`).toEqual([]);
     });
     const body = JSON.stringify(results, null, 2);
