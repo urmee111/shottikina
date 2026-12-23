@@ -5,6 +5,7 @@ const { checkConnection } = require('./db/pool');
 const authRoutes = require('./routes/auth');
 const directoryRoutes = require('./routes/directory');
 const scamRoutes = require('./routes/scam');
+const wageRoutes = require('./routes/wages');
 const documentRoutes = require('./routes/documents');
 const pathwayRoutes = require('./routes/pathways');
 const journeyRoutes = require('./routes/journeys');
@@ -58,6 +59,7 @@ app.use('/api/complaints', complaintRoutes);
 app.use('/api/sharing', sharingRoutes);
 app.use('/api/agency-accounts', agencyAccountRoutes);
 app.use('/api/scam', scamRoutes);
+app.use('/api/wages', wageRoutes);
 app.use(['/api/directory', '/api'], directoryRoutes);
 
 app.use((_req, res) => res.status(404).json({ error: 'Not Found' }));

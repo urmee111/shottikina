@@ -177,3 +177,42 @@ test('two papers with different salaries in the same foreign currency disagree',
   ]);
   assert.deepEqual(codes(report), ['SALARY_MISMATCH:warning']);
 });
+
+test('a contract handed over abroad is set against the one signed in Bangladesh: worse terms are a contract switch', () => {
+  const signed = { employer_name: 'Demo Malaysia Plantation Works', job_title: 'Plantation Worker', monthly_salary_foreign: 1700, salary_currency: 'MYR', work_hours_per_day: 8 };
+  const abroad = data => doc(9, 'contract_abroad', { ...signed, ...data });
+  const switched = audit([
+    doc(1, 'contract', signed),
+    abroad({ employer_name: 'Kuala Builders', job_title: 'Construction Helper', monthly_salary_foreign: 1200, work_hours_per_day: 12 }),
+  ]);
+  assert.deepEqual(codes(switched), ['CONTRACT_SALARY_LOWER:warning', 'CONTRACT_HOURS_LONGER:warning', 'CONTRACT_JOB_DIFFERENT:warning', 'CONTRACT_EMPLOYER_DIFFERENT:warning']);
+  assert.deepEqual(switched.mismatches[0].claims, [{ value: '1,700 MYR', documentIds: [1] }, { value: '1,200 MYR', documentIds: [9] }]);
+  assert.deepEqual(switched.mismatches[1].claims.map(({ value }) => value), ['8 h', '12 h']);
+  assert.match(switched.explanationText, /contract given abroad \(#9\) says "1,200 MYR"/);
+
+  assert.deepEqual(codes(audit([doc(1, 'contract', signed), abroad({})])), [], 'the same terms');
+  assert.deepEqual(codes(audit([doc(1, 'contract', signed), abroad({ monthly_salary_foreign: 1900, work_hours_per_day: 7 })])), [], 'better terms');
+  const spelled = audit([doc(1, 'contract', signed), abroad({ employer_name: 'Demo Malaysia Plantaton Works' })]);
+  assert.deepEqual(codes(spelled), [], 'a spelling difference asks for a check, it is not a finding');
+  assert.equal(spelled.switchChecks[0].rows.find(({ field }) => field === 'employer_name').result, 'unclear');
+});
+
+test('without a contract from home, the other employment papers are what was signed; the contract abroad feeds no other check', () => {
+  const report = audit([
+    doc(1, 'job_offer', { monthly_salary_bdt: 45000, agency_license: 'DEMO-RL-001' }),
+    doc(9, 'contract_abroad', { monthly_salary_bdt: 30000, agency_license: 'DEMO-RL-002', employer_name: 'Kuala Builders' }),
+  ]);
+  assert.deepEqual(codes(report), ['CONTRACT_SALARY_LOWER:warning']);
+  assert.deepEqual(report.agencyChecks.map(({ license }) => license), ['DEMO-RL-001']);
+  assert.equal(report.switchChecks[0].rows.find(({ field }) => field === 'employer_name').result, 'not_found');
+  assert.deepEqual(audit([doc(9, 'contract_abroad', { monthly_salary_bdt: 30000 })]).switchChecks[0].rows.map(({ result }) => result), ['not_found']);
+});
+
+test('working hours are kept to half hours from 0.5 to 24', () => {
+  const { normalizeDocumentData } = require('../services/forensicsEngine');
+  assert.equal(normalizeDocumentData({ work_hours_per_day: '৮' }).work_hours_per_day, 8);
+  assert.equal(normalizeDocumentData({ work_hours_per_day: 9.5 }).work_hours_per_day, 9.5);
+  assert.equal('work_hours_per_day' in normalizeDocumentData({ job_title: 'Cook' }), false);
+  for (const hours of [0, 25, 8.25, 'eight']) assert.throws(() => normalizeDocumentData({ job_title: 'Cook', work_hours_per_day: hours }), /work_hours_per_day/);
+  assert.equal('work_hours_per_day' in normalizeDocumentData({ ...Object.fromEntries(['employer_name', 'agency_name', 'agency_license', 'destination_country', 'job_title', 'monthly_salary_bdt', 'total_fee_bdt', 'visa_expiry_date', 'departure_date', 'has_salary_clause'].map(key => [key, null])), job_title: 'Cook', is_blurry_or_unclear: false, work_hours_per_day: 30 }, true), false, 'a model answer out of range is dropped');
+});

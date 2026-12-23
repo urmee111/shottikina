@@ -1,5 +1,5 @@
 // Field definitions. Labels are i18n keys: `doctype.<value>` and `field.<key>`.
-export const DOC_TYPES = ['job_offer', 'offer_letter', 'receipt', 'demand_letter', 'contract', 'visa', 'verbal_promise', 'other'];
+export const DOC_TYPES = ['job_offer', 'offer_letter', 'receipt', 'demand_letter', 'contract', 'contract_abroad', 'visa', 'verbal_promise', 'other'];
 export const SALARY_CURRENCIES = ['MYR', 'SAR', 'AED', 'QAR', 'SGD', 'OMR', 'KWD', 'BHD', 'USD'];
 export const PROMISE_TEXT_LENGTH = 1000;
 
@@ -18,7 +18,7 @@ export const DATE_FIELDS = ['visa_expiry_date', 'departure_date'];
 export const EMPTY_FIELDS = {
   agency_name: '', agency_license: '', destination_country: '', job_title: '', employer_name: '',
   total_fee_bdt: '', monthly_salary_bdt: '', visa_expiry_date: '', departure_date: '', has_salary_clause: '', is_blurry_or_unclear: false,
-  monthly_salary_foreign: '', salary_currency: '', promise_text: '', promise_date: '',
+  monthly_salary_foreign: '', salary_currency: '', work_hours_per_day: '', promise_text: '', promise_date: '',
 };
 
 export function fieldsFrom(data = {}) {
@@ -36,7 +36,7 @@ export function fieldsFrom(data = {}) {
 export function toPayload(fields, { includeBlurry = true } = {}) {
   const payload = {};
   for (const [key] of TEXT_FIELDS) if (fields[key].trim()) payload[key] = fields[key].trim();
-  for (const key of [...AMOUNT_FIELDS, 'monthly_salary_foreign']) {
+  for (const key of [...AMOUNT_FIELDS, 'monthly_salary_foreign', 'work_hours_per_day']) {
     const raw = String(fields[key]).replace(/,/g, '').trim();
     if (raw) payload[key] = Number(raw);
   }
@@ -58,5 +58,7 @@ export function payloadError(payload, t) {
       return t('field.badAmount', { label: t(`field.${key}`) });
     }
   }
+  const hours = payload.work_hours_per_day;
+  if (hours !== undefined && !(hours > 0 && hours <= 24 && Number.isInteger(hours * 2))) return t('field.badHours');
   return null;
 }

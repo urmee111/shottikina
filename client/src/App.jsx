@@ -17,6 +17,7 @@ import ScamCheckPage from '@/pages/ScamCheckPage';
 
 const RagChatbot = lazy(() => import('@/components/RagChatbot'));
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const AbroadPage = lazy(() => import('@/pages/AbroadPage'));
 const AdminPage = lazy(() => import('@/pages/AdminPage'));
 const DebtPage = lazy(() => import('@/pages/DebtPage'));
 const DirectoryPage = lazy(() => import('@/pages/DirectoryPage'));
@@ -31,7 +32,7 @@ const ComplaintsPage = lazy(() => import('@/pages/ComplaintsPage'));
 const SharingPage = lazy(() => import('@/pages/SharingPage'));
 
 // Pages that need an account. Without one they lead to the login page, which returns here afterwards.
-const PROTECTED = ['/forensics', '/evidence', '/pathways', '/journey', '/risk', '/complaints', '/complaints/:tracking', '/sharing', '/profile', '/admin'];
+const PROTECTED = ['/forensics', '/evidence', '/abroad', '/pathways', '/journey', '/risk', '/complaints', '/complaints/:tracking', '/sharing', '/profile', '/admin'];
 
 // The browser tab and search results name the public pages; everything else carries the app's name alone.
 const TITLES = { '/scam-check': 'scam.title', '/directory': 'dir.title', '/guide': 'guide.title', '/debt': 'debt.title', '/method': 'method.title', '/login': 'login.signIn' };
@@ -113,6 +114,7 @@ function Shell() {
       <Routes>
         <Route path="/forensics" element={user.role === 'worker' ? <ForensicsPage /> : fallback} />
         <Route path="/evidence" element={user.role === 'worker' ? <EvidencePage /> : fallback} />
+        <Route path="/abroad" element={user.role === 'worker' ? <AbroadPage /> : fallback} />
         <Route path="/pathways" element={<PathwaysPage />} />
         <Route path="/journey" element={canUseJourney ? <JourneyPage /> : fallback} />
         <Route path="/risk" element={canViewRisk ? <RiskPage /> : fallback} />

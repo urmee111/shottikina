@@ -18,6 +18,7 @@ const links = [
   { to: '/forensics', key: 'nav.forensics', roles: ['worker'] },
   { to: '/pathways', key: 'nav.pathways' },
   { to: '/journey', key: 'nav.journey', roles: ['worker', 'admin'] },
+  { to: '/abroad', key: 'nav.abroad', roles: ['worker'] },
   { to: '/scam-check', key: 'nav.scam', roles: ['worker', 'nominee'], public: true },
   { to: '/directory', key: 'nav.directory', public: true },
   { to: '/guide', key: 'nav.guide', roles: ['worker', 'nominee', 'caseworker'], public: true },

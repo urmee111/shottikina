@@ -41,6 +41,9 @@ export default function DocumentFields({ idPrefix, fields, onChange, showBlurry 
         </Field>
       ))}
       <CurrencySalary idPrefix={idPrefix} fields={fields} onChange={onChange} />
+      <Field id={`${idPrefix}-work_hours_per_day`} label={t('field.work_hours_per_day')}>
+        <Input id={`${idPrefix}-work_hours_per_day`} inputMode="decimal" value={fields.work_hours_per_day} onChange={set('work_hours_per_day')} />
+      </Field>
       {DATE_FIELDS.map(key => (
         <Field key={key} id={`${idPrefix}-${key}`} label={t(`field.${key}`)}>
           <Input id={`${idPrefix}-${key}`} type="date" value={fields[key]} onChange={set(key)} />

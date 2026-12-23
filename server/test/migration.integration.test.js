@@ -5,7 +5,7 @@ const { test } = require('node:test');
 const { databaseTest, disposableUrl, ensureAppRole } = require('./helpers/database');
 
 const tables = ['agencies', 'agency_accounts', 'agency_requests', 'agency_status_events', 'audit_checks', 'audit_logs', 'caseworker_notifications', 'complaints', 'corridors', 'documents',
-  'journey_consents', 'journey_steps', 'journeys', 'payment_milestones', 'public_check_counts', 'registry_licence_changes', 'registry_licences', 'registry_snapshots', 'revoked_tokens', 'risk_reports', 'safety_evidence', 'schema_migrations', 'users'];
+  'journey_consents', 'journey_steps', 'journeys', 'payment_milestones', 'public_check_counts', 'registry_licence_changes', 'registry_licences', 'registry_snapshots', 'revoked_tokens', 'risk_reports', 'safety_evidence', 'schema_migrations', 'users', 'wage_entries'];
 
 test('migrations install fresh, upgrade the November production schema, and are idempotent', databaseTest, async t => {
   const { Client } = require('pg');
@@ -125,9 +125,9 @@ test('migrations install fresh, upgrade the November production schema, and are 
     // The new roles are accepted after the upgrade.
     await upgrade.query(`INSERT INTO probashi_shield.users (name, email, password_hash, role)
       VALUES ('Agency login', 'agency-nov@example.test', 'hash-c', 'agency')`);
-    // So is the promise document type.
+    // So are the promise and contract-abroad document types.
     await upgrade.query(`INSERT INTO probashi_shield.documents (worker_id, document_type, sha256, extracted_data, extraction_status)
-      VALUES (101, 'verbal_promise', repeat('b', 64), '{}', 'confirmed')`);
+      VALUES (101, 'verbal_promise', repeat('b', 64), '{}', 'confirmed'), (101, 'contract_abroad', repeat('c', 64), '{}', 'confirmed')`);
   });
 
   await t.test('policies from the unreleased RLS revision are removed and the Data API roles are locked out', async () => {

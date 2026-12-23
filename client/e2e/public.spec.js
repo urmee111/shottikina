@@ -94,15 +94,19 @@ test('the guide names its official sources and its safety card opens offline', a
   const visitor = await newPerson();
   await visitor.goto('/guide');
   await visitor.getByLabel(t('guide.country')).selectOption('Cambodia');
-  await expect(visitor.getByRole('link', { name: '+66 81 870 8443' })).toHaveAttribute('href', 'tel:+66818708443');
+  // Cambodia has no labour wing, so the after-arrival card repeats the mission's lines.
+  const card = visitor.locator('#safety-card');
+  await expect(card.getByRole('link', { name: '+66 81 870 8443' })).toHaveAttribute('href', 'tel:+66818708443');
+  await expect(visitor.locator('#after-arrival').getByRole('link', { name: '+66 81 870 8443' })).toBeVisible();
   await axe(visitor, 'guide');
 
   // The page says the card is kept only once it really is.
   await expect(visitor.getByText(t('guide.offline.saved'))).toBeVisible();
   await visitor.context().setOffline(true);
   await visitor.goto('/guide');
-  await expect(visitor.getByRole('link', { name: '+66 81 870 8443' })).toBeVisible();
+  await expect(card.getByRole('link', { name: '+66 81 870 8443' })).toBeVisible();
   await expect(visitor.getByText('16135', { exact: true })).toBeVisible();
+  await expect(visitor.getByRole('heading', { name: t('guide.sos.passport') })).toBeVisible();
 
   // A page that was never downloaded says so instead of staying empty, and opens once the internet is back.
   await visitor.goto('/login');

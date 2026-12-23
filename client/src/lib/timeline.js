@@ -8,7 +8,8 @@ const day = value => String(value).slice(0, 10);
 export function safetyTimeline({ steps = [], milestones = [], documents = [], today = new Date().toLocaleDateString('en-CA') }) {
   const now = Date.parse(day(today));
   const events = [];
-  const papers = documents.filter(doc => !doc.needs_confirmation && doc.doc_type !== 'verbal_promise');
+  // As in the audit, the dates on a contract handed over abroad are not the journey's own.
+  const papers = documents.filter(doc => !doc.needs_confirmation && !['verbal_promise', 'contract_abroad'].includes(doc.doc_type));
   const dates = field => [...new Set(papers.map(doc => doc.extracted_json?.[field]).filter(Boolean))].sort();
   // The same choice as the audit: the earliest visa expiry against the latest departure.
   const visa = dates('visa_expiry_date')[0];
