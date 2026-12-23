@@ -114,6 +114,26 @@ export const COUNTRIES = [
       },
       WAFID,
     ],
+    rules: [
+      {
+        topic: 'employer',
+        text: [
+          'You can move to a new employer without your current employer\'s approval, under the ministry\'s conditions. The new employer sends you a job offer on the Qiwa platform.',
+          'মন্ত্রণালয়ের শর্ত মেনে বর্তমান নিয়োগকর্তার অনুমতি ছাড়াই নতুন নিয়োগকর্তার কাছে যেতে পারেন। নতুন নিয়োগকর্তা Qiwa প্ল্যাটফর্মে আপনাকে চাকরির প্রস্তাব পাঠান।',
+        ],
+        source: 'https://www.hrsd.gov.sa/en/ministry-services/services/%D9%86%D9%82%D9%84-%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D9%85%D9%86-%D8%B5%D8%A7%D8%AD%D8%A8-%D8%B9%D9%85%D9%84-%D8%A2%D8%AE%D8%B1-%D8%AD%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D8%AA%D9%86%D9%82%D9%84',
+        checked: '2026-12-24',
+      },
+      {
+        topic: 'employer',
+        text: [
+          'Since 14 March 2021 a worker in the private sector can change employer without consent when the contract ends. During the contract, you must give notice and follow the set steps.',
+          '১৪ মার্চ ২০২১ থেকে বেসরকারি খাতের কর্মী চুক্তি শেষ হলে নিয়োগকর্তার সম্মতি ছাড়াই নিয়োগকর্তা বদলাতে পারেন। চুক্তি চলাকালে নোটিশ দিতে আর নির্ধারিত নিয়ম মানতে হয়।',
+        ],
+        source: 'https://www.hrsd.gov.sa/en/media-center/news/770957',
+        checked: '2026-12-24',
+      },
+    ],
   },
   {
     name: 'Malaysia',
@@ -163,6 +183,35 @@ export const COUNTRIES = [
         ],
       },
       WAFID,
+    ],
+    rules: [
+      {
+        topic: 'wages',
+        text: [
+          'Pay for a month is due on the first day of the next month, through the Wage Protection System. If it is late, you can contact MoHRE or register a salary complaint. On the 16th day after the due date a labour dispute is registered for the workers who were not paid.',
+          'এক মাসের বেতন পরের মাসের প্রথম দিনে Wage Protection System-এর মাধ্যমে পাওনা। দেরি হলে MoHRE-তে যোগাযোগ করতে বা বেতনের অভিযোগ করতে পারেন। পাওনার তারিখের ১৬তম দিনে যাঁরা বেতন পাননি তাঁদের জন্য শ্রম বিরোধ নিবন্ধিত হয়।',
+        ],
+        source: 'https://u.ae/en/information-and-services/jobs/Sector-of-employment/employment-in-the-private-sector/payment-of-wages',
+        checked: '2026-12-24',
+      },
+      {
+        topic: 'complaint',
+        text: [
+          'File a labour complaint with MoHRE on its website, its app or by phone; its Labour Claims and Advisory Call Centre is toll-free on 80084. No claim is heard after one year from the date of the violation, so do not wait. MoHRE decides claims under AED 50,000; larger ones go to court if not settled.',
+          'MoHRE-র ওয়েবসাইট, অ্যাপ বা ফোনে শ্রম অভিযোগ করুন; Labour Claims and Advisory Call Centre-এর টোল-ফ্রি নম্বর 80084। লঙ্ঘনের তারিখ থেকে এক বছর পর কোনো দাবি শোনা হয় না, তাই দেরি করবেন না। ৫০,০০০ দিরহামের কম দাবিতে MoHRE সিদ্ধান্ত দেয়; বড় দাবি মীমাংসা না হলে আদালতে যায়।',
+        ],
+        source: 'https://u.ae/en/information-and-services/jobs/Sector-of-employment/employment-in-the-private-sector/labour-dispute',
+        checked: '2026-12-24',
+      },
+      {
+        topic: 'employer',
+        text: [
+          'Moving to another company is done with a work permit "to transfer a non-UAE worker from one establishment to another", valid for two years.',
+          'অন্য কোম্পানিতে যাওয়া হয় "এক প্রতিষ্ঠান থেকে আরেক প্রতিষ্ঠানে বদলির" ওয়ার্ক পারমিট দিয়ে, যার মেয়াদ দুই বছর।',
+        ],
+        source: 'https://u.ae/en/information-and-services/jobs/Sector-of-employment/employment-in-the-private-sector/work-permits',
+        checked: '2026-12-24',
+      },
     ],
   },
   {
@@ -214,6 +263,26 @@ export const COUNTRIES = [
         ['No FIN yet? Ask the employer or agent for your IPA letter; the FIN is on it.', 'FIN এখনো পাননি? নিয়োগকর্তা বা এজেন্টের কাছে আপনার IPA চিঠি চান, FIN সেখানে থাকে।'],
       ],
     }],
+    rules: [
+      {
+        topic: 'wages',
+        text: [
+          'For unpaid salary, file a claim with TADM (Tripartite Alliance for Dispute Management). You need Singpass. If you have left the job, file within six months. One claim can be up to $20,000.',
+          'বেতন না পেলে TADM (Tripartite Alliance for Dispute Management)-এ দাবি করুন। Singpass লাগবে। চাকরি ছেড়ে দিলে ছয় মাসের মধ্যে দাবি করুন। একটা দাবি সর্বোচ্চ $20,000 পর্যন্ত।',
+        ],
+        source: 'https://www.tal.sg/tadm/know-your-options',
+        checked: '2026-12-24',
+      },
+      {
+        topic: 'employer',
+        text: [
+          'A Work Permit holder with a valid salary claim at TADM may look for a new employer and is given a Change of Employer letter.',
+          'TADM-এ বৈধ বেতন দাবি থাকলে Work Permit-ধারী নতুন নিয়োগকর্তা খুঁজতে পারেন, আর তাঁকে Change of Employer চিঠি দেওয়া হয়।',
+        ],
+        source: 'https://www.mom.gov.sg/newsroom/parliament-questions-and-replies/2025/0924-written-answer-to-pq-on-change-of-employer-for-work-permit-holders-with-valid-employment-claims',
+        checked: '2026-12-24',
+      },
+    ],
   },
   {
     name: 'Cambodia',
