@@ -106,7 +106,7 @@ test('a shared message is kept hidden and a caseworker labels it', async ({ newP
   const labels = caseworker.getByRole('group', { name: new RegExp(escape(t('shared.labelFor', { id: 'ID' })).replace('ID', '\\d+')) });
   await expect(labels).toHaveCount(1);
   await axe(caseworker, 'label shared messages');
-  await labels.getByRole('button', { name: t('shared.label.scam') }).click();
+  await labels.getByRole('button', { name: t('shared.label.scam'), exact: true }).click();
   await expect(caseworker.getByText(t('shared.queueEmpty'))).toBeVisible();
 
   await caseworker.goto('/method');
