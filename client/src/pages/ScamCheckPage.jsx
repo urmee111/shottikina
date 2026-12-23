@@ -113,6 +113,51 @@ function FollowUpOffer({ token }) {
   );
 }
 
+// Sharing the message for a real test set (issue #30): the person sees, and can edit, exactly what will be kept. The
+// server hides numbers, links and names again before storing it, with nothing that links it to the person.
+function ShareMessage({ shareText }) {
+  const { t } = useI18n();
+  const [text, setText] = useState(shareText);
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function send() {
+    if (!consent) return setError({ message: t('share.needConsent') });
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post('/scam/share', { text, consent: true });
+      setDone(true);
+    } catch (failure) {
+      const problem = apiError(failure);
+      setError(problem.data?.code === 'shareLength' ? { message: t('share.error.shareLength') } : problem);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done) return <p role="status" className="mt-3 text-sm text-pass">{t('share.done')}</p>;
+  return (
+    <details className="mt-4 rounded-[14px] border border-foreground/10 p-3">
+      <summary className="min-h-6 cursor-pointer font-semibold">{t('share.title')}</summary>
+      <div className="mt-3 space-y-3">
+        <p className="text-muted-foreground">{t('share.hint')}</p>
+        <Field id="share-text" label={t('share.text')}>
+          <TextArea id="share-text" rows={5} maxLength={4000} value={text} onChange={event => setText(event.target.value)} />
+        </Field>
+        <label className="flex items-start gap-2">
+          <input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" checked={consent} onChange={event => setConsent(event.target.checked)} />
+          {t('share.consent')}
+        </label>
+        <ErrorAlert error={error} className="mb-0" />
+        <Button type="button" variant="outline" size="sm" className="min-h-9" disabled={busy} onClick={send}>{busy && <Spinner />}{t('share.send')}</Button>
+      </div>
+    </details>
+  );
+}
+
 function Result({ result, text }) {
   const { user } = useAuth();
   const { lang, t } = useI18n();
@@ -192,6 +237,7 @@ function Result({ result, text }) {
           </div>
           {user?.role === 'worker' && result.level !== 'low' && <ReportContacts key={text} text={text} />}
           {result.followUpToken && <FollowUpOffer key={result.followUpToken} token={result.followUpToken} />}
+          {result.shareText && <ShareMessage key={result.shareText} shareText={result.shareText} />}
           <CheckYourself country={checks.destination} />
         </section>
         {result.ai.requested && result.ai.status === 'unavailable' && <p className="text-xs text-muted-foreground">{t('scam.aiUnavailable')}</p>}

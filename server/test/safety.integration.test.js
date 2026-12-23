@@ -1030,4 +1030,35 @@ test('safety workflows over HTTP and PostgreSQL', databaseTest, async t => {
     const after = await totals();
     assert.deepEqual(after, { ...before, asked: before.asked + 1, notPaid: before.notPaid + 1, notPaidFeeBdt: before.notPaidFeeBdt + (due.feeBdt ?? 0) });
   });
+
+  await t.test('a shared message is kept hidden and unlinked; a caseworker labels it without seeing the verdict', async () => {
+    const original = `Malaysia visa guarantee ${fixture}. Karim bhai ke 50000 taka bKash koren 01712345678, www.fast-${fixture.slice(0, 8)}.com`;
+    const checked = (await call(worker, 'POST', '/scam/check', 200, { text: original })).data;
+    assert.doesNotMatch(checked.shareText, /Karim|01712345678|fast-/);
+    const totals = async () => (await call(null, 'GET', '/scam/shared/totals', 200)).data;
+    const before = await totals();
+
+    await call(worker, 'POST', '/scam/share', 400, { text: original });
+    await call(null, 'POST', '/scam/share', 400, { text: 'short', consent: true });
+    // The server hides it again, whatever the client sends; without an account too.
+    const shared = (await call(null, 'POST', '/scam/share', 201, { text: original, consent: true })).data;
+    assert.equal(shared.text, checked.shareText);
+    assert.equal((await call(worker, 'POST', '/scam/share', 200, { text: checked.shareText, consent: true })).data.duplicate, true);
+    const { rows: [row] } = await pool.query('SELECT * FROM probashi_shield.shared_messages WHERE text = $1', [shared.text]);
+    assert.deepEqual(Object.keys(row).sort(), ['created_at', 'id', 'label', 'labelled_at', 'labelled_by', 'source', 'split', 'text', 'text_hash'], 'nothing links it to a person');
+    assert.equal(row.source, 'web');
+
+    await call(worker, 'GET', '/scam/shared', 403);
+    const queue = (await call(caseworker, 'GET', '/scam/shared', 200)).data;
+    const listed = queue.messages.find(({ id }) => String(id) === String(row.id));
+    assert.deepEqual(Object.keys(listed).sort(), ['createdAt', 'id', 'text'], 'no verdict and no split');
+    await call(caseworker, 'PATCH', `/scam/shared/${row.id}`, 400, { label: 'maybe' });
+    await call(worker, 'PATCH', `/scam/shared/${row.id}`, 403, { label: 'scam' });
+    await call(caseworker, 'PATCH', `/scam/shared/${row.id}`, 200, { label: 'scam' });
+    await call(admin, 'PATCH', `/scam/shared/${row.id}`, 404, { label: 'legit' });
+    const after = await totals();
+    assert.deepEqual(after, {
+      ...before, shared: before.shared + 1, labelled: before.labelled + 1, scam: before.scam + 1, heldOut: before.heldOut + (row.split === 'test' ? 1 : 0),
+    });
+  });
 });

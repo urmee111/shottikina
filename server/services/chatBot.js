@@ -1,11 +1,12 @@
 // What the chat bots (Telegram, WhatsApp) answer: the same checks as the website, in Bangla. Each channel file
 // only turns its own messages into { key, text } or { key, image } and sends the answer back. A message's text or
-// picture is never stored or logged.
+// picture is never stored or logged, unless the sender shares it: then only the hidden copy is kept (sharedMessages.js).
 const { checkMessage, maxLength, minLength } = require('./scamDetector');
 const { reportedContacts } = require('./reportedContacts');
 const { readScreenshotText } = require('./forensicsEngine');
 const { lookupLicence } = require('./agencyRegistry');
 const { canonicalLicenceNo, SOURCE_NAME } = require('./raimsRegistry');
+const { anonymise, shareMessage } = require('./sharedMessages');
 const text = require('./whatsappText.json');
 
 const SITE = 'https://shottikina.vercel.app/scam-check';
@@ -33,6 +34,14 @@ const help = [
 const askConsent = 'ছবির ভেতরের ফোন নম্বর বা নাম আমরা লুকাতে পারি না। ছবিটা পড়তে Google Gemini-তে পাঠাতে "হ্যাঁ" লিখুন (১০ মিনিটের মধ্যে)। না চাইলে মেসেজের লেখাটা কপি করে পাঠান।';
 const unreadable = 'ছবিটা এখন পড়া গেল না। মেসেজের লেখাটা কপি করে পাঠান।';
 const expired = 'অনুমতির সময় পেরিয়ে গেছে। ছবিটা আবার পাঠান।';
+// After an answer the sender may share the message for the real test set: "শেয়ার" shows the hidden copy, and
+// "হ্যাঁ" keeps it. Until then only the hidden copy waits here, in this process, for ten minutes.
+const shares = new Map();
+const shareMax = 3500;
+const shareWord = new RegExp('^\\s*(?:শেয়ার|share)\\s*[.!]?\\s*$'.normalize('NFC'), 'i');
+const shareOffer = 'এই মেসেজটা নম্বর, লিংক আর নাম লুকিয়ে শেয়ার করলে অন্যদের জন্য যাচাই আরও ভালো হবে। চাইলে "শেয়ার" লিখুন (১০ মিনিটের মধ্যে)।';
+const sharePreview = hidden => `শুধু এই লেখাটা রাখা হবে, আপনার সাথে যুক্ত কিছু ছাড়া:\n\n${hidden}\n\nএখনো কোনো নাম বা ব্যক্তিগত তথ্য থাকলে কিছু লিখবেন না। ঠিক থাকলে "হ্যাঁ" লিখুন।`;
+const shareThanks = 'ধন্যবাদ! লুকানো লেখাটা রাখা হয়েছে। এটা আর আপনার সাথে যুক্ত করা যাবে না, তাই ফেরতও নেওয়া যাবে না।';
 const yes = /^\s*(?:হ্যাঁ|হ্যা|হাঁ|ha+n?|haa|yes|y|ok)\s*[.!]?\s*$/i;
 
 function licenceLine(no, found) {
@@ -70,7 +79,8 @@ async function loadReference(db) {
   return { agencies, corridors };
 }
 
-async function checkText(body, db) {
+// offer: { key, now } to offer the sender to share the message afterwards.
+async function checkText(body, db, offer = null) {
   const cut = Array.from(body.trim()).slice(0, maxLength).join('');
   if (Array.from(cut).length < minLength) return help;
   const result = await checkMessage(cut, await loadReference(db));
@@ -83,15 +93,20 @@ async function checkText(body, db) {
     checkedAt = found.checkedAt;
     lines.push(licenceLine(no, found));
   }
-  return formatReply(result, lines, checkedAt, await reportedContacts(db, cut));
+  const reply = formatReply(result, lines, checkedAt, await reportedContacts(db, cut));
+  const hidden = offer ? anonymise(cut) : '';
+  if (Array.from(hidden).length < minLength || Array.from(hidden).length > shareMax) return reply;
+  shares.set(offer.key, { text: hidden, until: offer.now + PENDING_MS, previewed: false });
+  if (shares.size > 5000) shares.delete(shares.keys().next().value);
+  return `${reply}\n\n${shareOffer}`;
 }
 
-async function readImage(load, deps) {
+async function readImage(load, deps, offer) {
   try {
     const { buffer, mimeType } = await load();
     if (buffer.length > 5 * 1024 * 1024) return unreadable;
     const words = await (deps.readScreenshot ?? readScreenshotText)(buffer, mimeType);
-    return words ? checkText(words, deps.db) : unreadable;
+    return words ? checkText(words, deps.db, offer) : unreadable;
   } catch (error) {
     if (['INVALID_SCREENSHOT', 'MANUAL_INPUT_REQUIRED'].includes(error.code)) return unreadable;
     throw error;
@@ -108,8 +123,21 @@ async function answer({ key, text: body, image }, deps, now = Date.now()) {
   if (typeof body !== 'string') return help;
   const waiting = pending.get(key);
   pending.delete(key);
-  if (waiting && yes.test(body)) return waiting.until > now ? readImage(waiting.load, deps) : expired;
-  return checkText(body, deps.db);
+  if (waiting && yes.test(body)) return waiting.until > now ? readImage(waiting.load, deps, { key, now }) : expired;
+  const offered = shares.get(key);
+  shares.delete(key);
+  if (offered?.until > now) {
+    const said = body.normalize('NFC');
+    if (!offered.previewed && shareWord.test(said)) {
+      shares.set(key, { ...offered, previewed: true, until: now + PENDING_MS });
+      return sharePreview(offered.text);
+    }
+    if (offered.previewed && yes.test(said)) {
+      await shareMessage(deps.db, offered.text, key.startsWith('wa:') ? 'whatsapp' : 'telegram');
+      return shareThanks;
+    }
+  }
+  return checkText(body, deps.db, { key, now });
 }
 
-module.exports = { answer, firstTime, formatReply, help, askConsent, unreadable };
+module.exports = { answer, firstTime, formatReply, help, askConsent, unreadable, shareOffer, shareThanks };

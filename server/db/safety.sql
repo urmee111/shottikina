@@ -396,6 +396,23 @@ CREATE TABLE IF NOT EXISTS probashi_shield.scam_followups (
 );
 CREATE INDEX IF NOT EXISTS ix_scam_followups_open ON probashi_shield.scam_followups (worker_id, ask_after) WHERE answer IS NULL;
 
+-- Messages people chose to share for a real test set (issue #30), with numbers, links and the names the rules find
+-- hidden before storing. No account, chat or sender is kept. Half are held out as the test set by the text's hash;
+-- a label comes from a caseworker (an NGO partner), who is not shown the app's own verdict.
+CREATE TABLE IF NOT EXISTS probashi_shield.shared_messages (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    text TEXT NOT NULL CHECK (char_length(text) BETWEEN 10 AND 4000),
+    text_hash TEXT NOT NULL UNIQUE CHECK (text_hash ~ '^[0-9a-f]{64}$'),
+    source TEXT NOT NULL CHECK (source IN ('web', 'telegram', 'whatsapp')),
+    split TEXT NOT NULL CHECK (split IN ('dev', 'test')),
+    label TEXT CHECK (label IS NULL OR label IN ('scam', 'legit', 'unclear')),
+    labelled_by BIGINT REFERENCES probashi_shield.users (id) ON DELETE SET NULL,
+    labelled_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK ((label IS NULL) = (labelled_at IS NULL))
+);
+CREATE INDEX IF NOT EXISTS ix_shared_messages_unlabelled ON probashi_shield.shared_messages (id) WHERE label IS NULL;
+
 -- Least-privilege application role. When an operator has created a login role named probashi_app, every
 -- migration keeps its grants in step: rows only (no DDL, no TRUNCATE), and insert and read only on the
 -- audit log. Migrations themselves keep running as the schema owner. Nothing happens if the role is absent.

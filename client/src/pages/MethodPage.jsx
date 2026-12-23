@@ -50,6 +50,24 @@ function FollowUpTotals() {
   );
 }
 
+// Real messages people shared for the next test (issue #30): counts only, live from the API.
+function SharedTotals() {
+  const { t } = useI18n();
+  const [totals, setTotals] = useState(null);
+  useEffect(() => {
+    let live = true;
+    api.get('/scam/shared/totals').then(({ data }) => { if (live) setTotals(data); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  if (!totals) return null;
+  return (
+    <Block title={t('method.sharedTitle')}>
+      <p>{t('method.sharedHow')}</p>
+      <p>{totals.shared ? t('method.sharedTotals', totals) : t('method.sharedNone')}</p>
+    </Block>
+  );
+}
+
 export default function MethodPage() {
   const { t } = useI18n();
   // The headline is final2: written after the rules and the trained model were frozen, and measured once.
@@ -132,6 +150,8 @@ export default function MethodPage() {
         )}
 
         <FollowUpTotals />
+
+        <SharedTotals />
 
         <Block title={t('method.limitsTitle')}>
           <List keys={['limit1', 'limit2', 'limit3', 'limit4', 'limit5', 'limit6']} vars={{

@@ -57,6 +57,45 @@ function AnswerForm({ question, reload }) {
   );
 }
 
+const LABELS = ['scam', 'legit', 'unclear'];
+
+// Messages people shared for the real test set (issue #30), for an NGO partner to label from the words alone. The
+// app's own verdict is not shown, so it cannot steer the label.
+function LabelQueue() {
+  const { t } = useI18n();
+  const { data, loading, error, reload } = useSafetyData('/scam/shared');
+  const action = useSafetyAction();
+  const label = (id, value) => action.run(async () => {
+    await api.patch(`/scam/shared/${id}`, { label: value });
+    await reload();
+  });
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle role="heading" aria-level={2}>{t('shared.queueTitle')}</CardTitle>
+        <CardDescription>{t('shared.queueHint', { open: data?.open ?? 0, labelled: data?.labelled ?? 0 })}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <SafetyFeedback loading={loading} error={error || action.error} />
+        {data?.messages.length === 0 && <EmptyState title={t('shared.queueEmpty')} />}
+        <ul className="divide-y">
+          {data?.messages.map(message => (
+            <li key={message.id} className="space-y-2 py-4 text-sm">
+              <p className="text-xs text-muted-foreground">#{message.id} · {formatDate(message.createdAt, true)}</p>
+              <p className="break-words whitespace-pre-wrap">{message.text}</p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t('shared.labelFor', { id: message.id })}>
+                {LABELS.map(value => (
+                  <Button key={value} type="button" size="sm" variant="outline" disabled={action.busy} onClick={() => label(message.id, value)}>{t(`shared.label.${value}`)}</Button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
 function Question({ question, staff, reload }) {
   const { t } = useI18n();
   const answered = question.status === 'answered';
@@ -140,6 +179,7 @@ export default function AskPage() {
           </CardContent>
         </Card>
       </div>
+      {staff && <LabelQueue />}
     </div>
   );
 }
