@@ -87,7 +87,7 @@ test('the footer leads to how we measure, with the misses shown too', async ({ n
 
 // Every link and number shows where and when it was checked, and the card opens with no internet at all.
 test('the guide names its official sources and its safety card opens offline', async ({ newPerson, t, axe }) => {
-  for (const item of [HOTLINES, ...GENERAL_LINKS, ...COUNTRIES.flatMap(country => [...country.links, ...country.missions])]) {
+  for (const item of [HOTLINES, ...GENERAL_LINKS, ...COUNTRIES.flatMap(country => [...country.links, ...country.missions, ...(country.rules ?? [])])]) {
     expect(item.source, 'an official source').toMatch(/^https:\/\//);
     expect(item.checked, 'the date it was checked').toMatch(/^\d{4}-\d{2}-\d{2}$/);
   }
@@ -98,6 +98,13 @@ test('the guide names its official sources and its safety card opens offline', a
   const card = visitor.locator('#safety-card');
   await expect(card.getByRole('link', { name: '+66 81 870 8443' })).toHaveAttribute('href', 'tel:+66818708443');
   await expect(visitor.locator('#after-arrival').getByRole('link', { name: '+66 81 870 8443' })).toBeVisible();
+  // A country's rules are shown only where an official page was read for them; otherwise the card says so.
+  await expect(visitor.locator('#after-arrival').getByText(t('guide.law.none'))).toBeVisible();
+  await visitor.getByLabel(t('guide.country')).selectOption('United Arab Emirates');
+  await expect(visitor.locator('#after-arrival').getByText(/80084/)).toBeVisible();
+  await expect(visitor.locator('#after-arrival').getByText(t('guide.law.notLegal'))).toBeVisible();
+  await axe(visitor, 'guide, country rules');
+  await visitor.getByLabel(t('guide.country')).selectOption('Cambodia');
   await axe(visitor, 'guide');
 
   // The page says the card is kept only once it really is.

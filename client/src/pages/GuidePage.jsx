@@ -114,7 +114,8 @@ function SafetyCard({ country }) {
 const SITUATIONS = [['passport', 3], ['pay', 4], ['switch', 3]];
 
 // After arrival: what to do when the passport is held, pay stops or a new contract appears, with the labour wing's
-// lines from the same checked list as the safety card. Advice only; no country's law is stated here.
+// lines from the same checked list as the safety card. The country's own rules are shown only where an official page
+// was read for them (issue #35), each with its source and date; where none could be read, the card says so.
 function AfterArrivalCard({ country }) {
   const { t } = useI18n();
   const pick = usePick();
@@ -135,6 +136,22 @@ function AfterArrivalCard({ country }) {
             </ol>
           </section>
         ))}
+        <section>
+          <h3 className="text-sm font-semibold">{t('guide.law.title', { country: pick(country.label) })}</h3>
+          {country.rules?.length ? (
+            <>
+              <ul className="mt-1 space-y-3 text-sm">
+                {country.rules.map(rule => (
+                  <li key={rule.source}>
+                    <span className="font-medium">{t(`guide.law.${rule.topic}`)}: </span>{pick(rule.text)}
+                    <Source source={rule.source} checked={rule.checked} />
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-muted-foreground">{t('guide.law.notLegal')}</p>
+            </>
+          ) : <p className="mt-1 text-sm">{t('guide.law.none')}</p>}
+        </section>
         {missions.map(mission => (
           <section key={mission.name[0]}>
             <h3 className="text-sm font-semibold">{pick(mission.name)}</h3>
