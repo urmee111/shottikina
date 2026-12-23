@@ -28,7 +28,7 @@ The live app runs the current build against a migrated, verified production data
 
 ## Short pitch
 
-ShottiKina helps Bangladeshi migrant workers check a recruitment offer before handing over money: paste a message or send it to our Telegram bot and get the warning signs in Bangla, look up an agency licence in the government registry, and compare the papers they were given. Workers can follow their migration step by step, protect simulated payments when a clearance lapses, let a family member follow along by consent, and file a complaint they can track.
+ShottiKina helps Bangladeshi migrant workers check a recruitment offer before handing over money: paste a message or send it to our Telegram bot and get the warning signs in Bangla, look up an agency licence in the government registry, and compare the papers they were given. Workers can follow their migration step by step, protect simulated payments when a clearance lapses, let a family member follow along by consent, and file a complaint they can track. After arrival, they can check a switched contract, log unpaid wages and ask a volunteer for advice.
 
 ## Inspiration
 
@@ -44,8 +44,11 @@ Recruitment information can arrive in fragments. An offer letter names one agenc
 - **Telegram bot.** The same check in a chat, answered in Bangla: the risk level, the reasons, the official status of any RL number in the message, and a screenshot read only after the sender replies "হ্যাঁ". Nothing is stored. (A WhatsApp version is built but needs Meta business verification.)
 - **Licence check, without an account.** Look up an RL number in a daily copy of the BMET RAIMS public registry.
 - **Spoken promises.** The worker records what the agent promised. The audit shows where the papers are worse, and an evidence pack puts it all in one printable file.
+- **After arrival.** A contract handed over abroad is compared with the one signed at home: salary, working hours, job and employer. A monthly wage log sets each month's pay against the signed salary and totals what the papers say is owed. An emergency card for a kept passport or stopped wages opens without internet.
+- **Repeated-fraud warnings.** After agreeing, a worker can report the phone, bKash/Nagad and WhatsApp numbers and the links in a scam message. Only a keyed hash and a hidden form (like 01•••••••78) are kept, never the message. When two or more different accounts reported the same contact and an administrator approved it, anyone who checks a message containing it, on the website or in Telegram, is told it was reported by that many people. Administrators also see fees by route, flagged when they suddenly rise.
+- **Ask an expert.** A worker asks a question and may share a summary of their evidence. A volunteer (a caseworker account) answers. The volunteer's name and organisation are shown only if they allow it.
 - **Complaints.** Filed directly or from an audit, with a tracking ID, evidence uploads, caseworker assignment and a timeline.
-- **Five roles:** worker, family nominee (read-only, by the worker's invitation), caseworker, agency representative (admin-approved) and administrator. A worker sees only their own records, and attempts to open someone else's are refused and logged.
+- **Five roles:** worker, family nominee (read-only, by the worker's invitation), caseworker (who also answers questions as a volunteer), agency representative (admin-approved) and administrator. A worker sees only their own records, and attempts to open someone else's are refused and logged.
 
 ## How we built it
 
@@ -64,7 +67,7 @@ React, Vite and Tailwind provide a mobile-first web app in Bangla and English, w
 - A clearance lapse reopens the right stages and blocks the right payment, even when the worker is offline.
 - The same checks work where workers are: on the website and in a Telegram chat.
 - Measured, with the weak numbers shown. On 80 invented messages written after we froze the checks, the rules with a small trained model called 20 of 40 scams "High risk" (recall 50%, 95% interval 35–65%) and wrongly flagged 1 of 40 honest ones (precision 95%). With Gemini added, recall was 73% and precision 94%. On the unseen part of a public set of Bangladeshi SMS, job scams caught rose from 3 of 24 to 19 of 24 with no false alarm. "Be careful" used to appear on 28 of 40 honest messages; after a change chosen on other data it appears on 7, at the cost of 3 more scams with no warning. Every number can be recomputed from the repository or the Kaggle notebook.
-- Tested end to end: server tests on PostgreSQL, an authorization matrix of all 68 API routes against every role, a browser test of the full 14-step demo on desktop in English and on mobile in Bangla, automated accessibility checks, and CI on every push.
+- Tested end to end: server tests on PostgreSQL, an authorization matrix of all 78 API routes against every role, a browser test of the full 14-step demo on desktop in English and on mobile in Bangla, automated accessibility checks, and CI on every push.
 - The production database was migrated with backups, a staging rehearsal and a dry run, and no existing record changed.
 
 ## What we learned
@@ -77,7 +80,7 @@ The safest thing a system can say may be that the evidence is incomplete. Two do
 
 ## What's next
 
-- Test the interface with migrant worker organisations.
+- Test the interface with migrant worker organisations, and invite their staff to answer questions as volunteers.
 - Test the scam check on real messages that workers agree to share, and on real papers.
 - Bring the bot to WhatsApp once a verified business can register with Meta, and add Bangla voice.
 - Verify fee caps for other corridors against official sources (Malaysia's is the July 2022 government figure).
@@ -98,6 +101,7 @@ The safest thing a system can say may be that the evidence is incomplete. Two do
 - **Agencies with "Demo" names are invented.** Real licence numbers are checked against a daily copy of the BMET RAIMS public registry. That is a public page, not an official API or a partnership.
 - **Not a government body.** ShottiKina never declares a paper finally genuine or fake.
 - **The risk score is illustrative.** It comes from a model trained on synthetic cases, and the app labels it that way. It is not a probability.
+- **Reports and volunteers are new.** No real worker has reported a number yet, and the volunteers in the demo are synthetic caseworker accounts. No organisation has joined.
 - **Payments are simulated.** Alerts appear in the app only; there is no email or SMS.
 - **Row-level security is not provided.** Access control is server-side and covered by tests.
 - **A helper, not a replacement.** ShottiKina supports the worker's own decision and does not replace official verification. The BMET contacts and the helpline are in the [README](README.md#data-sources-and-limits).
@@ -109,7 +113,8 @@ The safest thing a system can say may be that the evidence is incomplete. Two do
 3. Journey screen with Medical expired, dependent stages reopened and a blocked payment.
 4. The family nominee's read-only view and the worker's revoke control.
 5. Reviewer queue and the agency's aggregate-only view.
-6. Complaint timeline with a tracking ID. Hide invitation codes, emails and passwords in every screenshot.
+6. After arrival: the switched contract and the wage log with what is owed.
+7. Complaint timeline with a tracking ID. Hide invitation codes, emails and passwords in every screenshot.
 
 ## Three-minute demo script
 
@@ -119,11 +124,11 @@ The safest thing a system can say may be that the evidence is incomplete. Two do
 | 0:20–0:55 | Paste a scam message on the home page: "High risk" with its reasons. Then send the same message to @ShottiKinaBot in Telegram and show the Bangla answer; send an RL number and show the registry status. |
 | 0:55–1:35 | Sign in as Rahim. Load the synthetic Malaysia documents and run the audit: the fee is many times the cap, the licence does not match the agency, and the contract has no salary clause. |
 | 1:35–2:15 | Start a journey with a verified agency and a payment milestone. Simulate Medical expiring: the stages reopen and the payment is blocked. Show Fatema's alert. |
-| 2:15–2:40 | File a complaint and keep the tracking ID. |
+| 2:15–2:40 | Open After arrival: the contract switched abroad (1,000 to 800 MYR, 8 to 12 hours) and the wage log that adds up 600 MYR owed. File a complaint and keep the tracking ID. |
 | 2:40–3:00 | Open /method: the honest numbers, measured once on new messages, and the Kaggle notebook. Close with the limits: synthetic data, simulated payments. |
 
 ## Credits and timeline
 
-**AI use (disclosure).** The author designed ShottiKina, chose every feature and decided what shipped. AI coding assistants wrote much of the code under the author's direction: OpenAI Codex with the December follow-up, GitHub Copilot with draft safety changes, and Claude Code (Anthropic) with the independent audit, remediation, tests, production migration, the benchmark and trained model, and the Telegram bot. Inside the app, Google Gemini reads documents and screenshots and gives a second opinion on messages; its outputs never decide on their own. Gemini also wrote the synthetic benchmark messages, as the method page says. Open-source credits and data sources are in the [README](README.md).
+**AI use (disclosure).** The author designed ShottiKina, chose every feature and decided what shipped. AI coding assistants wrote much of the code under the author's direction: OpenAI Codex with the December follow-up, GitHub Copilot with draft safety changes, and Claude Code (Anthropic) with the independent audit, remediation, tests, production migration, the benchmark and trained model, the Telegram bot, the repeated-fraud warnings and the ask-an-expert queue. Inside the app, Google Gemini reads documents and screenshots and gives a second opinion on messages; its outputs never decide on their own. Gemini also wrote the synthetic benchmark messages, as the method page says. Open-source credits and data sources are in the [README](README.md).
 
-**Timeline.** Development started on November 23, 2026; the scam benchmark, trained model and Telegram bot were added December 17–19. Both fall within the GenHacks Open submission period (November 1 – December 26, 2026).
+**Timeline.** Development started on November 23, 2026; the scam benchmark, trained model and Telegram bot were added December 17–19, and the after-arrival tools, repeated-fraud warnings and ask-an-expert queue on December 23. Both fall within the GenHacks Open submission period (November 1 – December 26, 2026).
