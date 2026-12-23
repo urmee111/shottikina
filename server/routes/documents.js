@@ -17,10 +17,10 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 3, parts: 5, fieldSize: 32 * 1024 },
 }).single('file');
-const documentTypes = new Set(['job_offer', 'offer_letter', 'receipt', 'demand_letter', 'contract', 'visa', 'verbal_promise', 'other']);
+const documentTypes = new Set(['job_offer', 'offer_letter', 'receipt', 'demand_letter', 'contract', 'contract_abroad', 'visa', 'verbal_promise', 'other']);
 const offerTypes = new Set(['job_offer', 'offer_letter']);
 const auditType = 'document_forensics';
-const ruleVersion = 'document-forensics-v3';
+const ruleVersion = 'document-forensics-v4';
 const documentFields = `id, worker_id, document_type AS doc_type, sha256 AS file_hash,
   extraction_method, extraction_status, extracted_data AS extracted_json,
   (extraction_status = 'needs_confirmation') AS needs_confirmation, created_at`;
@@ -235,7 +235,7 @@ router.post('/audit', requireRole('worker'), async (req, res) => {
     if (!documents.length) return null;
     const report = runCrossDocumentAudit({ documents, agencies, corridors });
     const primary = documents.find(({ doc_type }) => offerTypes.has(doc_type))
-      ?? documents.find(({ doc_type }) => doc_type !== 'verbal_promise') ?? documents[0];
+      ?? documents.find(({ doc_type }) => doc_type !== 'verbal_promise' && doc_type !== 'contract_abroad') ?? documents[0];
     const related = documents.find(({ id, doc_type }) => id !== primary.id && doc_type === 'receipt');
     const { rows } = await client.query(
       `INSERT INTO probashi_shield.audit_checks

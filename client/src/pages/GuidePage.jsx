@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ExternalLink, MessageCircle, Phone, Printer } from 'lucide-react';
 import { COUNTRIES, GENERAL_LINKS, HOTLINES } from '@/data/officialGuide';
@@ -111,6 +111,43 @@ function SafetyCard({ country }) {
   );
 }
 
+const SITUATIONS = [['passport', 3], ['pay', 4], ['switch', 3]];
+
+// After arrival: what to do when the passport is held, pay stops or a new contract appears, with the labour wing's
+// lines from the same checked list as the safety card. Advice only; no country's law is stated here.
+function AfterArrivalCard({ country }) {
+  const { t } = useI18n();
+  const pick = usePick();
+  const wing = contact => contact.label[0].startsWith('Labour');
+  const missions = country.missions.map(mission => ({ ...mission, contacts: mission.contacts.some(wing) ? mission.contacts.filter(wing) : mission.contacts }));
+  return (
+    <Card id="after-arrival" className="scroll-mt-20 print:mt-6 print:break-before-page print:border-black print:bg-white print:text-black print:shadow-none print:[&_*]:text-black">
+      <CardContent className="space-y-5">
+        <div>
+          <h2 className="text-lg font-bold">{t('guide.sos.title')} · {pick(country.label)}</h2>
+          <p className="text-sm text-muted-foreground">{t('guide.sos.intro')}</p>
+        </div>
+        {SITUATIONS.map(([key, count]) => (
+          <section key={key}>
+            <h3 className="text-sm font-semibold">{t(`guide.sos.${key}`)}</h3>
+            <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
+              {Array.from({ length: count }, (_, index) => <li key={index}>{t(`guide.sos.${key}${index + 1}`)}</li>)}
+            </ol>
+          </section>
+        ))}
+        {missions.map(mission => (
+          <section key={mission.name[0]}>
+            <h3 className="text-sm font-semibold">{pick(mission.name)}</h3>
+            <ul>{mission.contacts.map(contact => <ContactRow key={contact.number} {...contact} />)}</ul>
+            <Source source={mission.contacts.find(contact => contact.source)?.source ?? mission.source} checked={mission.checked} />
+          </section>
+        ))}
+        <p className="text-sm print:hidden">{t('guide.sos.log')} <Link className="font-semibold underline underline-offset-4" to="/abroad">{t('abroad.title')}</Link></p>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function GuidePage() {
   const { t } = useI18n();
   const pick = usePick();
@@ -118,6 +155,8 @@ export default function GuidePage() {
   const [saved] = useState(savedCountry);
   const name = [params.get('country'), saved].find(isCountry) ?? COUNTRIES[0].name;
   const country = COUNTRIES.find(entry => entry.name === name);
+  // A link such as /guide#after-arrival opens at that card.
+  useEffect(() => { if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); }, []);
 
   function choose(event) {
     try { localStorage.setItem(COUNTRY_KEY, event.target.value); } catch { /* storage may be blocked */ }
@@ -136,7 +175,10 @@ export default function GuidePage() {
         </Field>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-2 print:block">
-        <SafetyCard country={country} />
+        <div className="space-y-6">
+          <SafetyCard country={country} />
+          <AfterArrivalCard country={country} />
+        </div>
         <div className="space-y-6 print:hidden">
           {(country.links.length > 0 || country.note) && (
             <section aria-labelledby="guide-country-links">

@@ -324,6 +324,20 @@ DROP TRIGGER IF EXISTS audit_logs_append_only_truncate ON probashi_shield.audit_
 CREATE TRIGGER audit_logs_append_only_truncate BEFORE TRUNCATE ON probashi_shield.audit_logs
     FOR EACH STATEMENT EXECUTE FUNCTION probashi_shield.audit_logs_append_only();
 
+-- Wage log after arrival: what each month's pay was, set against the salary signed for in Bangladesh (the
+-- comparison is made when the log is read, not stored). Only the amount, its currency and a short note are kept.
+CREATE TABLE IF NOT EXISTS probashi_shield.wage_entries (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    worker_id BIGINT NOT NULL REFERENCES probashi_shield.users (id) ON DELETE CASCADE,
+    month DATE NOT NULL CHECK (extract(day FROM month) = 1),
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount >= 0),
+    currency TEXT NOT NULL CHECK (currency IN ('BDT', 'MYR', 'SAR', 'AED', 'QAR', 'SGD', 'OMR', 'KWD', 'BHD', 'USD')),
+    note TEXT CHECK (note IS NULL OR char_length(note) BETWEEN 1 AND 200),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (worker_id, month)
+);
+
 -- Least-privilege application role. When an operator has created a login role named probashi_app, every
 -- migration keeps its grants in step: rows only (no DDL, no TRUNCATE), and insert and read only on the
 -- audit log. Migrations themselves keep running as the schema owner. Nothing happens if the role is absent.

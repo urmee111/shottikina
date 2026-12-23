@@ -23,3 +23,15 @@ export function formatDate(value, withTime = false) {
 export function titleCase(value) {
   return String(value ?? '').replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
 }
+
+// An amount in its own currency, never converted: "1,500 MYR".
+export function formatMoney(value, currency) {
+  const number = Number(value);
+  return Number.isFinite(number) ? `${bdt.format(number)} ${currency}` : '—';
+}
+
+// "2026-10" → "October 2026".
+export function formatMonth(value) {
+  const date = new Date(`${value}-01T00:00:00`);
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}

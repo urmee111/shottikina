@@ -83,6 +83,43 @@ test('original proposal demo: offer, audit, pathways, journey, expiry, alerts, c
     await rahim.goto('/forensics');
   });
 
+  await test.step('after arrival: a switched contract and a short month are found, and reach the evidence pack', async () => {
+    await rahim.getByRole('tab', { name: t('upload.manual') }).click();
+    await rahim.locator('#doc-type').selectOption('contract_abroad');
+    await rahim.locator('#manual-monthly_salary_foreign').fill('800');
+    await rahim.locator('#manual-salary_currency').selectOption('MYR');
+    await rahim.locator('#manual-work_hours_per_day').fill('12');
+    const saved = rahim.waitForResponse(response => response.url().endsWith('/documents/upload') && response.status() === 201);
+    await rahim.getByRole('button', { name: t('upload.submitManual') }).click();
+    await saved;
+    const audited = rahim.waitForResponse(response => response.url().endsWith('/documents/audit') && response.status() === 201);
+    await rahim.getByRole('button', { name: t('forensics.runAudit') }).click();
+    await audited;
+    await expect(rahim.getByText(t('mismatch.CONTRACT_SALARY_LOWER'), { exact: true })).toBeVisible();
+
+    await rahim.goto('/abroad');
+    await expect(rahim.getByText(tx('wage.signedFor'))).toContainText(/1,000 MYR \(#\d+\)/);
+    const now = new Date();
+    const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+    await rahim.locator('#wage-month').fill(lastMonth);
+    await rahim.locator('#wage-amount').fill('600');
+    await rahim.locator('#wage-currency').selectOption('MYR');
+    const logged = rahim.waitForResponse(response => response.url().endsWith(`/wages/${lastMonth}`) && response.ok());
+    await rahim.getByRole('button', { name: t('wage.save') }).click();
+    await logged;
+    await expect(rahim.getByText(t('wage.status.short'), { exact: true })).toBeVisible();
+    await expect(rahim.getByText(t('wage.owed', { amount: '400 MYR' }))).toBeVisible();
+    await axe(rahim, 'after arrival');
+
+    await rahim.goto('/evidence');
+    const pack = rahim.getByRole('article', { name: t('pack.title') });
+    await expect(pack.getByRole('cell', { name: '800 MYR' })).toBeVisible();
+    await expect(pack.getByText(t('wage.status.short'), { exact: true })).toBeVisible();
+    await rahim.goto('/guide?country=Malaysia#after-arrival');
+    await expect(rahim.getByRole('heading', { name: t('guide.sos.passport') })).toBeVisible();
+    await rahim.goto('/forensics');
+  });
+
   await test.step('4. the worker gets safer pathway suggestions', async () => {
     await rahim.getByRole('link', { name: t('nav.pathways'), exact: true }).last().click();
     await expect(rahim).toHaveURL(/\/pathways$/);

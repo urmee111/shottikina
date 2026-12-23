@@ -79,6 +79,7 @@ const matrix = {
     'GET /me': signedIn, 'POST /request': workers, 'GET /': ['admin'], 'POST /:userId/approve': ['admin'], 'POST /:userId/reject': ['admin'],
     'POST /:userId/revoke': ['admin'], 'GET /requests': ['agency', 'admin'], 'POST /requests': ['agency'], 'PATCH /requests/:id': ['admin'],
   }],
+  wages: ['/api/wages', { 'GET /': workers, 'PUT /:month': workers, 'DELETE /:month': workers }],
   admin: ['/api/admin', {
     'GET /overview': ['admin'], 'GET /audit-logs': ['admin'], 'GET /agencies': ['admin'], 'PATCH /agencies/:id/status': ['admin'], 'PATCH /corridors/:id': ['admin'],
   }],

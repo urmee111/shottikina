@@ -6,6 +6,7 @@ import { formatBdt, formatDate, formatNumber } from '@/format';
 import { useI18n } from '@/i18n';
 import { AgencyStatusBadge, FactorBars, RiskGauge, TierBadge, VerdictBadge } from '@/components/shared';
 import PromiseComparison from './PromiseComparison';
+import ContractSwitch from './ContractSwitch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
@@ -33,6 +34,7 @@ export function describeMismatch(mismatch, t) {
     return [title, t('mismatch.agreedFee', { agreed: mismatch.claims[0].value, receipt: mismatch.claims[1].value })];
   }
   if (mismatch.code?.startsWith('PROMISE_')) return [title, t('mismatch.promise', { promised: mismatch.claims[0].value, paper: mismatch.claims[1].value })];
+  if (mismatch.code?.startsWith('CONTRACT_')) return [title, t('mismatch.switch', { signed: mismatch.claims[0].value, abroad: mismatch.claims[1].value })];
   if (mismatch.claims) return [title, mismatch.claims.map(claim => claim.value).join(' vs ')];
   if (mismatch.documentIds) return [title, t('mismatch.document', { ids: mismatch.documentIds.join(', ') })];
   return [title, ''];
@@ -144,6 +146,7 @@ export default function AuditResultCard({ report }) {
         )}
 
         {report.promiseChecks?.length > 0 && <><Separator /><PromiseComparison checks={report.promiseChecks} /></>}
+        {report.switchChecks?.length > 0 && <><Separator /><ContractSwitch checks={report.switchChecks} /></>}
         <Separator />
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-4">

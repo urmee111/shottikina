@@ -10,6 +10,8 @@ import { GENERAL_LINKS } from '@/data/officialGuide';
 import { DecisionTrace } from '@/components/DecisionTrace';
 import { describeMismatch } from '@/components/forensics/AuditResultCard';
 import PromiseComparison from '@/components/forensics/PromiseComparison';
+import ContractSwitch from '@/components/forensics/ContractSwitch';
+import WageLogTable from '@/components/WageLogTable';
 import { EmptyState, ErrorAlert, PageHeader, Spinner } from '@/components/shared';
 import { Button, buttonVariants } from '@/components/ui/button';
 
@@ -41,12 +43,12 @@ export default function EvidencePage() {
   useEffect(() => {
     let live = true;
     async function load() {
-      const [{ data: papers }, { data: { journeys } }] = await Promise.all([api.get('/documents/my'), api.get('/journeys')]);
+      const [{ data: papers }, { data: { journeys } }, { data: wages }] = await Promise.all([api.get('/documents/my'), api.get('/journeys'), api.get('/wages')]);
       const payments = await Promise.all(journeys.map(async ({ journey, steps }) => {
         const { data } = await api.get(`/journeys/${journey.id}/payments`);
         return { journey, steps, ...data };
       }));
-      if (live) setState({ ...papers, payments: payments.filter(entry => entry.milestones.length) });
+      if (live) setState({ ...papers, wages, payments: payments.filter(entry => entry.milestones.length) });
     }
     load().catch(failure => { if (live) setState({ error: apiError(failure) }); });
     return () => { live = false; };
@@ -118,6 +120,10 @@ export default function EvidencePage() {
             </blockquote>
           ))}
         </Section>}
+
+        {report.switchChecks?.length > 0 && <Section title={t('pack.switch')}><ContractSwitch checks={report.switchChecks} /></Section>}
+
+        {state.wages.entries.length > 0 && <Section title={t('wage.title')}><WageLogTable log={state.wages} /></Section>}
 
         <Section title={t('pack.fee')}>
           <Facts rows={[
