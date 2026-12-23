@@ -155,6 +155,28 @@ test('tricks that use no money word are still found', async () => {
   }
 });
 
+test('an easy office job in or through the scam-compound region is high risk; warnings, questions and holidays there are not', async () => {
+  for (const text of [
+    'Bangkok-e amader office-e customer support er kaj, thaka khawa free.',
+    'থাইল্যান্ড হয়ে মিয়াওয়াদ্দিতে অনুবাদের কাজ, বেতন অনেক।',
+    'Crypto marketing team in Sihanoukville needs Bangla speakers, flight paid.',
+    'Golden Triangle-e online job, computer janlei hobe.',
+  ]) {
+    const result = await checkMessage(text, { agencies, corridors });
+    assert.ok(codes(result).includes('scamCompound'), `${text} ${codes(result)}`);
+    assert.equal(result.level, 'high', text);
+  }
+  for (const text of [
+    'Thailand-e family niye ghurte jabo, visa ki online e apply kora jay?',
+    'Cambodia-te office job er kotha bolche, eta ki scam? Bhai ektu dekho.',
+    'মিয়ানমারে কম্পিউটারের কাজের নামে মানুষ আটকে রাখে, সাবধান।',
+    'I am worried about a customer service offer in Laos my cousin got.',
+  ]) {
+    const result = await checkMessage(text, { agencies, corridors });
+    assert.ok(!codes(result).includes('scamCompound'), `${text} ${codes(result)}`);
+  }
+});
+
 test('lakh and thousand are read as one amount, and "pay" is not a salary word', async () => {
   assert.equal((await checkMessage('মালয়েশিয়া যেতে মোট খরচ ৪ লাখ ৮০ হাজার টাকা।', { agencies, corridors })).checks.fee, 480000);
   const paid = await checkMessage('Malaysia visa. Pay 300,000 taka in total.', { agencies, corridors });
