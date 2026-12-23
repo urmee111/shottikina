@@ -1,7 +1,7 @@
 // Resets the disposable browser-test database (probashi_shield_test_e2e on the local test server named by
 // SAFETY_TEST_DATABASE_URL) to a known synthetic state. Run by the Playwright suite before each project.
 // Prints the fixture as JSON on stdout for the tests to use.
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const { Client } = require('pg');
 const { disposableUrl, ensureAppRole } = require('../test/helpers/database');
@@ -72,6 +72,10 @@ async function main() {
     await db.query(
       `INSERT INTO probashi_shield.registry_licences (licence_no, name, status, valid_until, first_seen_snapshot_id, last_seen_snapshot_id)
        VALUES ('RL0001', 'E2E Synthetic Overseas', 'Active', '2099-01-01', $1, $1)`, [snapshot.id]);
+    // A follow-up ("Did you end up paying?") that is already due, for a worker who is not a demo account.
+    await db.query(
+      `INSERT INTO probashi_shield.scam_followups (worker_id, check_id, fee_bdt, ask_after)
+       VALUES ($1, $2, 400000, now() - interval '1 day')`, [users.reporterA.id, randomUUID()]);
     process.stdout.write(JSON.stringify({ users, agency, corridor, confidential }));
   } finally {
     await db.end();

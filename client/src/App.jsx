@@ -4,6 +4,7 @@ import { AuthProvider, homeFor, landingFor, useAuth } from '@/auth';
 import { I18nProvider, useI18n } from '@/i18n';
 import { ThemeProvider } from '@/theme';
 import AppNavbar from '@/components/AppNavbar';
+import FollowUpPrompt from '@/components/FollowUpPrompt';
 import PageBoundary from '@/components/PageBoundary';
 import ServerWakeNotice from '@/components/ServerWakeNotice';
 import TabBar, { hasTabBar } from '@/components/TabBar';
@@ -66,6 +67,7 @@ function Page({ children }) {
       {/* Keyed by user so a role switch remounts pages with correctly scoped data. */}
       <main id="main" className="mx-auto max-w-[1320px] px-4 pt-7 pb-10 sm:px-8 sm:pt-9 lg:px-12" key={user?.id}>
         <Suspense fallback={<div className="flex min-h-svh justify-center py-16"><Spinner className="size-6" /></div>}>
+          {user?.role === 'worker' && <PageBoundary fallback={null}><FollowUpPrompt /></PageBoundary>}
           <PageBoundary>{children}</PageBoundary>
         </Suspense>
       </main>

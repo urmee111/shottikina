@@ -1000,4 +1000,34 @@ test('safety workflows over HTTP and PostgreSQL', databaseTest, async t => {
     assert.deepEqual(mine[packed.id].answerer, { name: 'handler', organisation: 'Synthetic NGO' });
     await call(worker, 'POST', '/questions/0/answer', 403, { answer: 'Not a staff account at all.', showName: false });
   });
+
+  await t.test('after a high-risk check a worker may be asked days later whether they paid; the totals are public', async () => {
+    const scam = 'Malaysia job, 100% visa guarantee. Khoroch 4 lakh taka, advance 50000 bKash e pathan today.';
+    const checked = (await call(worker, 'POST', '/scam/check', 200, { text: scam })).data;
+    assert.equal(checked.level, 'high');
+    assert.ok(checked.followUpToken);
+    assert.equal((await call(null, 'POST', '/scam/check', 200, { text: scam })).data.followUpToken, undefined, 'only for workers');
+    assert.equal((await call(admin, 'POST', '/scam/check', 200, { text: scam })).data.followUpToken, undefined, 'only for workers');
+    const totals = async () => (await call(null, 'GET', '/scam/followups/totals', 200)).data;
+    const before = await totals();
+
+    await call(worker, 'POST', '/scam/followups', 400, { token: 'not-a-token' });
+    await call(other, 'POST', '/scam/followups', 400, { token: checked.followUpToken });
+    const { id } = (await call(worker, 'POST', '/scam/followups', 201, { token: checked.followUpToken })).data;
+    await call(worker, 'POST', '/scam/followups', 409, { token: checked.followUpToken });
+    assert.deepEqual((await call(worker, 'GET', '/scam/followups', 200)).data.due, [], 'not asked before the days have passed');
+    await call(worker, 'PUT', `/scam/followups/${id}`, 404, { answer: 'not_paid' });
+
+    await pool.query("UPDATE probashi_shield.scam_followups SET ask_after = now() - interval '1 minute' WHERE id = $1", [id]);
+    const [due] = (await call(worker, 'GET', '/scam/followups', 200)).data.due;
+    assert.equal(due.id, id);
+    assert.deepEqual((await call(other, 'GET', '/scam/followups', 200)).data.due, [], 'workers see only their own');
+    await call(other, 'PUT', `/scam/followups/${id}`, 404, { answer: 'paid' });
+    await call(worker, 'PUT', `/scam/followups/${id}`, 400, { answer: 'maybe' });
+    await call(worker, 'PUT', `/scam/followups/${id}`, 200, { answer: 'not_paid' });
+    await call(worker, 'PUT', `/scam/followups/${id}`, 404, { answer: 'paid' });
+    assert.deepEqual((await call(worker, 'GET', '/scam/followups', 200)).data.due, []);
+    const after = await totals();
+    assert.deepEqual(after, { ...before, asked: before.asked + 1, notPaid: before.notPaid + 1, notPaidFeeBdt: before.notPaidFeeBdt + (due.feeBdt ?? 0) });
+  });
 });

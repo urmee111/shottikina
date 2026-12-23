@@ -1,12 +1,15 @@
+import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
+import api from '@/api';
 import results from '@/data/benchmark.json';
-import { formatDate } from '@/format';
+import { formatBdt, formatDate } from '@/format';
 import { useI18n } from '@/i18n';
 import { PageHeader } from '@/components/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 // Every number comes from benchmark.json, which benchmark/run.js writes and a server test recomputes. None is typed here.
+// The one exception is the live follow-up totals, read from the API.
 const FILES = 'https://github.com/urmee111/shottikina/tree/main/benchmark';
 const KAGGLE = 'https://www.kaggle.com/code/nowshinanamikaurmee/shottikina-how-well-does-the-scam-check-work';
 const percent = value => (value === null ? '—' : `${Math.round(value * 100)}%`);
@@ -24,6 +27,27 @@ function Block({ title, children }) {
 function List({ keys, vars }) {
   const { t } = useI18n();
   return <ul className="list-disc space-y-2 pl-5">{keys.map(key => <li key={key}>{t(`method.${key}`, vars)}</li>)}</ul>;
+}
+
+// Workers' own answers to "Did you end up paying?" a few days after a high-risk check (issue #34), live from the API.
+// Nothing is shown while it loads or if the server cannot be reached.
+function FollowUpTotals() {
+  const { t } = useI18n();
+  const [totals, setTotals] = useState(null);
+  useEffect(() => {
+    let live = true;
+    api.get('/scam/followups/totals').then(({ data }) => { if (live) setTotals(data); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  if (!totals) return null;
+  return (
+    <Block title={t('method.followUpTitle')}>
+      <p>{t('method.followUpHow')}</p>
+      <p>{totals.asked ? t('method.followUpTotals', totals) : t('method.followUpNone')}</p>
+      {totals.notPaidFeeBdt > 0 && <p>{t('method.followUpFee', { fee: formatBdt(totals.notPaidFeeBdt) })}</p>}
+      <p className="text-muted-foreground">{t('method.followUpLimits')}</p>
+    </Block>
+  );
 }
 
 export default function MethodPage() {
@@ -106,6 +130,8 @@ export default function MethodPage() {
             }} />
           </Block>
         )}
+
+        <FollowUpTotals />
 
         <Block title={t('method.limitsTitle')}>
           <List keys={['limit1', 'limit2', 'limit3', 'limit4', 'limit5', 'limit6']} vars={{
