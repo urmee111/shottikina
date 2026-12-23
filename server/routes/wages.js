@@ -4,8 +4,10 @@ const { authenticate, requireRole } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/rateLimit');
 const { logAudit } = require('../services/auditLogger');
 const { requestError } = require('../services/safetyRecords');
-const { parseAmount, salaryCurrencies, signedSalaries } = require('../services/forensicsEngine');
-const { wageLog } = require('../services/wageLog');
+const { parseAmount, salaryCurrencies } = require('../services/forensicsEngine');
+const { loadWageLog } = require('../services/wageLog');
+
+const load = workerId => loadWageLog(pool, workerId);
 
 // The worker's own wage log after arrival. Rows are only ever read or written for the signed-in worker.
 const router = express.Router();
@@ -13,20 +15,6 @@ router.use(authenticate, requireRole('worker'));
 const writeLimit = rateLimit({ limit: 60, windowMs: 15 * 60 * 1000, key: req => req.user.id });
 const currencies = new Set(['BDT', ...salaryCurrencies]);
 const noteLength = 200;
-
-async function load(workerId) {
-  const [{ rows: entries }, { rows: documents }] = await Promise.all([
-    pool.query(
-      `SELECT to_char(month, 'YYYY-MM') AS month, amount, currency, note FROM probashi_shield.wage_entries
-       WHERE worker_id = $1 ORDER BY month`, [workerId],
-    ),
-    pool.query(
-      `SELECT id, document_type AS doc_type, extraction_status, extracted_data AS extracted_json
-       FROM probashi_shield.documents WHERE worker_id = $1 ORDER BY id`, [workerId],
-    ),
-  ]);
-  return wageLog(entries, signedSalaries(documents));
-}
 
 // YYYY-MM, from 2000 up to the current month.
 function monthOf(value) {

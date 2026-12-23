@@ -360,6 +360,26 @@ CREATE TABLE IF NOT EXISTS probashi_shield.scam_contact_reviews (
     reviewed_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Ask an expert: a worker's question for a volunteer (a caseworker account). The pack is a masked snapshot of the
+-- worker's own evidence summary, taken at asking time and only when the worker chose to share it. The answerer's
+-- name and organisation are shown to the worker only when the answerer allowed it.
+CREATE TABLE IF NOT EXISTS probashi_shield.expert_questions (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    worker_id BIGINT NOT NULL REFERENCES probashi_shield.users (id) ON DELETE CASCADE,
+    question TEXT NOT NULL CHECK (char_length(question) BETWEEN 10 AND 1000),
+    pack JSONB,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'answered')),
+    answer TEXT CHECK (answer IS NULL OR char_length(answer) BETWEEN 10 AND 3000),
+    answered_by BIGINT REFERENCES probashi_shield.users (id) ON DELETE SET NULL,
+    show_answerer BOOLEAN NOT NULL DEFAULT false,
+    answerer_organisation TEXT CHECK (answerer_organisation IS NULL OR char_length(answerer_organisation) BETWEEN 2 AND 120),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    answered_at TIMESTAMPTZ,
+    CHECK ((status = 'answered') = (answer IS NOT NULL AND answered_at IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS ix_expert_questions_worker ON probashi_shield.expert_questions (worker_id, id DESC);
+CREATE INDEX IF NOT EXISTS ix_expert_questions_open ON probashi_shield.expert_questions (status, id);
+
 -- Least-privilege application role. When an operator has created a login role named probashi_app, every
 -- migration keeps its grants in step: rows only (no DDL, no TRUNCATE), and insert and read only on the
 -- audit log. Migrations themselves keep running as the schema owner. Nothing happens if the role is absent.

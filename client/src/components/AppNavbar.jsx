@@ -24,6 +24,7 @@ const links = [
   { to: '/guide', key: 'nav.guide', roles: ['worker', 'nominee', 'caseworker'], public: true },
   { to: '/risk', key: 's.risk', roles: ['worker', 'admin', 'agency'] },
   { to: '/complaints', key: 's.cases', roles: ['worker', 'admin', 'caseworker'] },
+  { to: '/ask', key: 'nav.ask', roles: ['worker', 'admin', 'caseworker'] },
   { to: '/sharing', key: 's.sharing', roles: ['worker', 'nominee'] },
   { to: '/admin', key: 'nav.admin', roles: ['admin'] },
 ];

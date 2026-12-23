@@ -30,9 +30,10 @@ const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const RiskPage = lazy(() => import('@/pages/RiskPage'));
 const ComplaintsPage = lazy(() => import('@/pages/ComplaintsPage'));
 const SharingPage = lazy(() => import('@/pages/SharingPage'));
+const AskPage = lazy(() => import('@/pages/AskPage'));
 
 // Pages that need an account. Without one they lead to the login page, which returns here afterwards.
-const PROTECTED = ['/forensics', '/evidence', '/abroad', '/pathways', '/journey', '/risk', '/complaints', '/complaints/:tracking', '/sharing', '/profile', '/admin'];
+const PROTECTED = ['/forensics', '/evidence', '/abroad', '/pathways', '/journey', '/risk', '/complaints', '/complaints/:tracking', '/sharing', '/ask', '/profile', '/admin'];
 
 // The browser tab and search results name the public pages; everything else carries the app's name alone.
 const TITLES = { '/scam-check': 'scam.title', '/directory': 'dir.title', '/guide': 'guide.title', '/debt': 'debt.title', '/method': 'method.title', '/login': 'login.signIn' };
@@ -121,6 +122,7 @@ function Shell() {
         <Route path="/complaints" element={canViewCases ? <ComplaintsPage /> : fallback} />
         <Route path="/complaints/:tracking" element={canViewCases ? <ComplaintsPage /> : fallback} />
         <Route path="/sharing" element={canShare ? <SharingPage /> : fallback} />
+        <Route path="/ask" element={canViewCases ? <AskPage /> : fallback} />
         <Route path="/scam-check" element={<ScamCheckPage />} />
         <Route path="/directory" element={<DirectoryPage />} />
         <Route path="/guide" element={<GuidePage />} />
