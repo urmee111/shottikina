@@ -975,4 +975,29 @@ test('safety workflows over HTTP and PostgreSQL', databaseTest, async t => {
     await call(admin, 'PATCH', `/admin/scam-contacts/${'0'.repeat(64)}`, 404, { status: 'approved', reason: 'Nobody reported this contact.' });
     assert.ok(Array.isArray((await call(admin, 'GET', '/admin/route-fees', 200)).data.routes));
   });
+
+  await t.test('a worker asks an expert; a volunteer answers, and is named only with permission', async () => {
+    await call(worker, 'POST', '/questions', 400, { question: 'Short' });
+    await call(caseworker, 'POST', '/questions', 403, { question: 'Can a caseworker ask a question here?' });
+    const plain = (await call(worker, 'POST', '/questions', 201, { question: 'My agent kept my passport. What can I do?' })).data;
+    const packed = (await call(worker, 'POST', '/questions', 201, { question: 'Is a 450000 taka fee for Malaysia legal?', sharePack: true })).data;
+    const { rows: [stored] } = await pool.query('SELECT pack FROM probashi_shield.expert_questions WHERE id = $1', [packed.id]);
+    assert.ok(stored.pack && 'wagesOwed' in stored.pack && 'audit' in stored.pack, 'the pack is a summary snapshot');
+
+    assert.deepEqual((await call(other, 'GET', '/questions', 200)).data.questions.filter(({ id }) => [plain.id, packed.id].includes(id)), [], 'workers see only their own');
+    const queue = (await call(anotherCaseworker, 'GET', '/questions', 200)).data.questions;
+    assert.equal(queue.find(({ id }) => id === packed.id).worker, 'worker');
+
+    await call(caseworker, 'POST', `/questions/${plain.id}/answer`, 400, { answer: 'Report it to the embassy and keep a copy.' });
+    await call(worker, 'POST', `/questions/${plain.id}/answer`, 403, { answer: 'I answer my own question here.', showName: false });
+    await call(caseworker, 'POST', `/questions/${plain.id}/answer`, 200, { answer: 'Keeping a passport is illegal. Call the embassy labour wing.', showName: false, organisation: 'Synthetic NGO' });
+    await call(anotherCaseworker, 'POST', `/questions/${plain.id}/answer`, 409, { answer: 'A second answer to the same question.', showName: true });
+    await call(caseworker, 'POST', `/questions/${packed.id}/answer`, 200, { answer: 'The legal cap for Malaysia is far lower. Keep every receipt.', showName: true, organisation: 'Synthetic NGO' });
+
+    const mine = Object.fromEntries((await call(worker, 'GET', '/questions', 200)).data.questions.map(question => [question.id, question]));
+    assert.equal(mine[plain.id].answerer, null, 'not named without permission');
+    assert.match(mine[plain.id].answer, /embassy labour wing/);
+    assert.deepEqual(mine[packed.id].answerer, { name: 'handler', organisation: 'Synthetic NGO' });
+    await call(worker, 'POST', '/questions/0/answer', 403, { answer: 'Not a staff account at all.', showName: false });
+  });
 });
