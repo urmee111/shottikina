@@ -46,7 +46,7 @@ test('a Bangla answer is read aloud by the server voice, with the device voice a
   });
   await rahim.getByRole('button', { name: t('chat.fab') }).click();
   const chat = rahim.getByRole('dialog');
-  await chat.getByLabel(t('chat.question')).fill('এজেন্সিকে কত টাকা ফি দিতে হবে?');
+  await chat.getByRole('textbox', { name: t('chat.question'), exact: true }).fill('এজেন্সিকে কত টাকা ফি দিতে হবে?');
   await chat.getByRole('button', { name: t('chat.send') }).click();
   const readAloud = chat.getByRole('button', { name: t('chat.speak') }).last();
   await readAloud.click();
