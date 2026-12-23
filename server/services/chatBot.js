@@ -2,6 +2,7 @@
 // only turns its own messages into { key, text } or { key, image } and sends the answer back. A message's text or
 // picture is never stored or logged.
 const { checkMessage, maxLength, minLength } = require('./scamDetector');
+const { reportedContacts } = require('./reportedContacts');
 const { readScreenshotText } = require('./forensicsEngine');
 const { lookupLicence } = require('./agencyRegistry');
 const { canonicalLicenceNo, SOURCE_NAME } = require('./raimsRegistry');
@@ -46,13 +47,14 @@ function licenceLine(no, found) {
 }
 
 // The Bangla answer for one check, with the official licence lines when the message gives RL numbers.
-function formatReply(result, licenceLines = [], checkedAt = null) {
+function formatReply(result, licenceLines = [], checkedAt = null, reported = []) {
   // The model's line names its score, as the website shows it; other evidence quotes the message and is left out.
   const reasons = result.indicators.filter(item => text[`scam.code.${item.code}`])
     .map(item => `${text[`scam.code.${item.code}`]}${item.code === 'learnedModel' && item.evidence ? `: ${item.evidence}` : ''}`);
   return [
     `${result.level === 'high' ? '🔴' : result.level === 'medium' ? '🟡' : '🟢'} ${text[`scam.level.${result.level}`]}`,
     reasons.length ? `কারণ:\n${[...new Set(reasons)].map(reason => `• ${reason}`).join('\n')}` : null,
+    ...reported.map(({ hint, reporters }) => `⚠️ ${hint}: ${reporters} জন আলাদা মানুষ এই নম্বর/লিংক প্রতারণা হিসেবে রিপোর্ট করেছেন, আর তা যাচাই করা হয়েছে।`),
     text[`scam.levelHint.${result.level}`],
     licenceLines.length ? `${licenceLines.join('\n')}\nসূত্র: ${SOURCE_NAME}${checkedAt ? `, ${checkedAt.slice(0, 10)}` : ''}` : null,
     `এটা একটা সহায়ক যাচাই, সরকারি সিদ্ধান্ত নয়। বিস্তারিত: ${SITE}`,
@@ -81,7 +83,7 @@ async function checkText(body, db) {
     checkedAt = found.checkedAt;
     lines.push(licenceLine(no, found));
   }
-  return formatReply(result, lines, checkedAt);
+  return formatReply(result, lines, checkedAt, await reportedContacts(db, cut));
 }
 
 async function readImage(load, deps) {

@@ -6,6 +6,7 @@ import { formatDate, formatNumber, titleCase } from '@/format';
 import { useI18n } from '@/i18n';
 import AgencyLicencesCard from '@/components/admin/AgencyLicencesCard';
 import FeeRulesCard from '@/components/admin/FeeRulesCard';
+import RepeatedFraudCard from '@/components/admin/RepeatedFraudCard';
 import { AgencyAccountsAdmin, AgencyRequests } from '@/components/AgencyRepresentation';
 import { ErrorAlert, KpiCard, PageHeader, Spinner, SwitchRow, Tone, VerdictBadge } from '@/components/shared';
 import { Button } from '@/components/ui/button';
@@ -128,6 +129,7 @@ export default function AdminPage() {
 
       <AgencyLicencesCard onSaved={refresh} />
       <FeeRulesCard onSaved={refresh} />
+      <RepeatedFraudCard />
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
         <AgencyAccountsAdmin />

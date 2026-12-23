@@ -3,13 +3,13 @@
 //   npm run demo:reset -- --ready -> steps 1-4 already passed, ready for "Simulate medical expiry"
 //   npm run demo:reset -- --expiring -> like --ready, but the Medical clearance lapses 2 minutes later, so the
 //                                        server's scheduled sweep rolls the journey back with nobody using the app
-// Keeps users, agencies and corridor rules. Deletes ALL documents, audits, journeys, wage logs and audit logs.
+// Keeps users, agencies and corridor rules. Deletes ALL documents, audits, journeys, wage logs, reported scam contacts and audit logs.
 const { pool } = require('./pool');
 const { STAGES, applyStepPatch } = require('../services/journeyEngine');
 
 const expiringInMs = 2 * 60 * 1000;
 const activityTables = ['caseworker_notifications', 'agency_requests', 'safety_evidence', 'risk_reports', 'complaints',
-  'payment_milestones', 'wage_entries', 'journey_consents', 'audit_logs', 'audit_checks', 'journey_steps', 'journeys', 'documents']
+  'payment_milestones', 'wage_entries', 'scam_contact_reviews', 'scam_contact_reports', 'journey_consents', 'audit_logs', 'audit_checks', 'journey_steps', 'journeys', 'documents']
   .map(table => `probashi_shield.${table}`).join(', ');
 
 async function one(client, sql, params, label) {

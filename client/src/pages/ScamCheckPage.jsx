@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, MessageSquareWarning, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, MessageSquareWarning, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import api, { apiError } from '@/api';
 import { useAuth } from '@/auth';
@@ -40,7 +40,46 @@ function scamTrace(result) {
   return steps;
 }
 
-function Result({ result }) {
+// Reports the message's numbers and links (as keyed hashes, server-side) so a contact several people reported warns
+// the next person. Only for workers, only after explicit consent.
+function ReportContacts({ text }) {
+  const { t } = useI18n();
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [error, setError] = useState(null);
+
+  async function send() {
+    if (!consent) return setError({ message: t('scam.reportContacts.needConsent') });
+    setBusy(true);
+    setError(null);
+    try {
+      const { data } = await api.post('/scam/report', { text, consent: true });
+      setNotice(data.added ? t('scam.reportContacts.done', { list: data.contacts.map(({ hint }) => hint).join(', ') }) : t('scam.reportContacts.already'));
+    } catch (failure) {
+      const problem = apiError(failure);
+      setError(problem.data?.code === 'noContacts' ? { message: t('scam.reportContacts.noContacts') } : problem);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (notice) return <p role="status" className="mt-3 text-sm text-pass">{notice}</p>;
+  return (
+    <fieldset className="mt-4 space-y-3 rounded-[14px] border border-foreground/10 p-3">
+      <legend className="px-1 font-semibold">{t('scam.reportContacts.title')}</legend>
+      <p className="text-muted-foreground">{t('scam.reportContacts.hint')}</p>
+      <label className="flex items-start gap-2">
+        <input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" checked={consent} onChange={event => setConsent(event.target.checked)} />
+        {t('scam.reportContacts.consent')}
+      </label>
+      <ErrorAlert error={error} className="mb-0" />
+      <Button type="button" variant="outline" size="sm" className="min-h-9" disabled={busy} onClick={send}>{busy && <Spinner />}{t('scam.reportContacts.send')}</Button>
+    </fieldset>
+  );
+}
+
+function Result({ result, text }) {
   const { user } = useAuth();
   const { lang, t } = useI18n();
   const style = levelStyle[result.level];
@@ -57,6 +96,16 @@ function Result({ result }) {
         </div>
       </div>
       <CardContent className="space-y-5 py-5">
+        {result.reported?.length > 0 && (
+          <section role="alert" className="rounded-lg border border-brick/40 bg-brick/8 p-3 text-sm">
+            <h3 className="mb-1 flex items-center gap-2 font-semibold"><Users className="size-4" aria-hidden="true" />{t('scam.reported.title')}</h3>
+            <ul className="space-y-1">
+              {result.reported.map(item => (
+                <li key={`${item.kind}-${item.hint}`}>{t('scam.reported.line', { hint: `${t(`scam.reported.kind.${item.kind}`)} (${item.hint})`, count: item.reporters })}</li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section>
           <h3 className="mb-2 text-sm font-semibold">{t('scam.indicators', { count: result.indicators.length })}</h3>
           {result.indicators.length === 0 && <p className="text-sm text-muted-foreground">{t('scam.none')}</p>}
@@ -107,6 +156,7 @@ function Result({ result }) {
             <Link className={buttonVariants({ size: 'sm', variant: 'outline' })} to="/directory">{t('scam.openDirectory')}</Link>
             {result.level !== 'low' && <Link className={buttonVariants({ size: 'sm', variant: 'outline' })} to="/risk">{t('scam.report')}</Link>}
           </div>
+          {user?.role === 'worker' && result.level !== 'low' && <ReportContacts key={text} text={text} />}
           <CheckYourself country={checks.destination} />
         </section>
         {result.ai.requested && result.ai.status === 'unavailable' && <p className="text-xs text-muted-foreground">{t('scam.aiUnavailable')}</p>}
@@ -177,6 +227,7 @@ export function ScamChecker({ beside }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
+  const [checked, setChecked] = useState('');
   const [fromShot, setFromShot] = useState(false);
 
   async function check(event) {
@@ -187,6 +238,7 @@ export function ScamChecker({ beside }) {
     try {
       const { data } = await api.post('/scam/check', { text, useAi });
       setResult(data);
+      setChecked(text);
     } catch (failure) {
       setError(apiError(failure));
     } finally {
@@ -228,7 +280,7 @@ export function ScamChecker({ beside }) {
         </CardContent>
       </Card>
       <div className="min-w-0 space-y-6">
-        {result && <Result result={result} />}
+        {result && <Result result={result} text={checked} />}
         {beside}
         {!result && !beside && (
           <p className="rounded-[18px] border border-dashed border-foreground/15 p-8 text-center text-sm text-muted-foreground">{t('scam.empty')}</p>

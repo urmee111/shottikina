@@ -947,4 +947,32 @@ test('safety workflows over HTTP and PostgreSQL', databaseTest, async t => {
     assert.equal((await call(null, 'POST', '/scam/check', 401, { text: message, useAi: true })).data.code, 'aiNeedsSignIn');
     assert.deepEqual(await totals(), { logs: before.logs, checks: before.checks + 1 });
   });
+
+  await t.test('a reported contact warns others only after two different accounts report it and an admin approves', async () => {
+    const phoneNumber = `01712${fixture.replace(/\D/g, '').padEnd(6, '7').slice(0, 6)}`;
+    const scam = `Malaysia job, visa guarantee. Send 50000 taka processing fee to bKash ${phoneNumber} today. www.fast-visa-${fixture.slice(0, 8)}.com`;
+    const lookup = async () => (await call(worker, 'POST', '/scam/check', 200, { text: scam })).data.reported;
+    await call(worker, 'POST', '/scam/report', 400, { text: scam });
+    await call(worker, 'POST', '/scam/report', 422, { text: 'Malaysia job with a good salary, apply soon', consent: true });
+    await call(admin, 'POST', '/scam/report', 403, { text: scam, consent: true });
+    const first = (await call(worker, 'POST', '/scam/report', 201, { text: scam, consent: true })).data;
+    assert.deepEqual(first.contacts.map(({ kind }) => kind).sort(), ['link', 'phone']);
+    assert.equal(first.added, 2);
+    assert.equal((await call(worker, 'POST', '/scam/report', 201, { text: scam, consent: true })).data.added, 0, 'one report per account');
+    const { rows: stored } = await pool.query('SELECT contact_hash, hint FROM probashi_shield.scam_contact_reports WHERE reporter_id = $1', [worker.id]);
+    assert.ok(stored.every(({ contact_hash: hash, hint }) => /^[0-9a-f]{64}$/.test(hash) && !hint.includes(phoneNumber.slice(2, -2))), 'no raw number is stored');
+
+    const listed = async () => (await call(admin, 'GET', '/admin/scam-contacts', 200)).data.contacts
+      .find(contact => contact.kind === 'phone' && stored.some(({ contact_hash: hash }) => hash === contact.id));
+    const phone = await listed();
+    await call(admin, 'PATCH', `/admin/scam-contacts/${phone.id}`, 200, { status: 'approved', reason: 'Same bKash number in two reports.' });
+    assert.deepEqual(await lookup(), [], 'one reporter is not enough, even when approved');
+    await call(other, 'POST', '/scam/report', 201, { text: scam, consent: true });
+    assert.deepEqual(await lookup(), [{ kind: 'phone', hint: phone.hint, reporters: 2 }], 'the link was never approved');
+    await call(admin, 'PATCH', `/admin/scam-contacts/${phone.id}`, 200, { status: 'dismissed', reason: 'A wrong number, checked by phone.' });
+    assert.deepEqual(await lookup(), []);
+    await call(admin, 'PATCH', `/admin/scam-contacts/${phone.id}`, 400, { status: 'approved' });
+    await call(admin, 'PATCH', `/admin/scam-contacts/${'0'.repeat(64)}`, 404, { status: 'approved', reason: 'Nobody reported this contact.' });
+    assert.ok(Array.isArray((await call(admin, 'GET', '/admin/route-fees', 200)).data.routes));
+  });
 });

@@ -4,6 +4,8 @@ const { inTransaction } = require('../db/transaction');
 const { authenticate, requireRole, isRecordId } = require('../middleware/auth');
 const { logAudit } = require('../services/auditLogger');
 const { changeAgencyStatus } = require('./journeys');
+const { cleanText } = require('../services/safetyRecords');
+const { reportThreshold } = require('../services/reportedContacts');
 
 const router = express.Router();
 // requireRole logs every non-admin attempt as UNAUTHORIZED_ACCESS_ATTEMPT before the 403.
@@ -236,6 +238,71 @@ router.patch('/corridors/:id', async (req, res) => {
   });
   if (!result) return res.status(404).json({ error: 'Not Found' });
   return res.json(result);
+});
+
+// Contacts reported from scam messages, grouped by contact. Only the masked hint is ever shown, never the number.
+router.get('/scam-contacts', async (_req, res) => {
+  const { rows } = await pool.query(
+    `SELECT r.contact_hash AS id, min(r.kind) AS kind, min(r.hint) AS hint, count(DISTINCT r.reporter_id)::int AS reporters,
+            max(r.created_at) AS last_reported_at, v.status, v.reason, v.reviewed_at
+     FROM probashi_shield.scam_contact_reports r
+     LEFT JOIN probashi_shield.scam_contact_reviews v ON v.contact_hash = r.contact_hash
+     GROUP BY r.contact_hash, v.status, v.reason, v.reviewed_at
+     ORDER BY (v.status IS NULL) DESC, reporters DESC, last_reported_at DESC LIMIT 100`,
+  );
+  return res.json({ contacts: rows, threshold: reportThreshold });
+});
+
+router.patch('/scam-contacts/:id', async (req, res) => {
+  const { status, reason: input } = req.body ?? {};
+  const reason = cleanText(input, 10, 500);
+  if (!/^[0-9a-f]{64}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid contact identifier.' });
+  if (!['approved', 'dismissed', 'pending'].includes(status) || !reason) {
+    return res.status(400).json({ error: 'Choose approved, dismissed or pending and add a reason (10 to 500 characters).', code: 'reviewInput' });
+  }
+  const found = await inTransaction(async client => {
+    const { rows: [contact] } = await client.query(
+      `SELECT count(DISTINCT reporter_id)::int AS reporters, min(id) AS first_id FROM probashi_shield.scam_contact_reports WHERE contact_hash = $1`, [req.params.id],
+    );
+    if (!contact.reporters) return false;
+    if (status === 'pending') await client.query('DELETE FROM probashi_shield.scam_contact_reviews WHERE contact_hash = $1', [req.params.id]);
+    else {
+      await client.query(
+        `INSERT INTO probashi_shield.scam_contact_reviews (contact_hash, status, reviewer_id, reason) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (contact_hash) DO UPDATE SET status = $2, reviewer_id = $3, reason = $4, reviewed_at = now()`,
+        [req.params.id, status, req.user.id, reason],
+      );
+    }
+    await logAudit({ actorId: req.user.id, action: 'SCAM_CONTACT_REVIEWED', entityType: 'scam_contact_report', entityId: contact.first_id,
+      details: { status, reason, reporters: contact.reporters } }, client);
+    return true;
+  });
+  if (!found) return res.status(404).json({ error: 'Contact unavailable.' });
+  return res.json({ status });
+});
+
+// Fees on each route (destination and the licence the papers name), from each worker's latest document audit.
+// A route is flagged when its average fee in the last 30 days is a quarter or more above the 180 days before.
+router.get('/route-fees', async (_req, res) => {
+  const { rows } = await pool.query(
+    `WITH latest AS (
+       SELECT DISTINCT ON (d.worker_id, a.details->>'destinationCountry', upper(a.details->>'agencyLicenseClaimed'))
+              a.details->>'destinationCountry' AS country, upper(a.details->>'agencyLicenseClaimed') AS licence,
+              (a.details->>'chargedFeeBdt')::numeric AS fee, ${overchargeMultiple} AS multiple, a.created_at
+       FROM probashi_shield.audit_checks a JOIN probashi_shield.documents d ON d.id = a.document_id
+       WHERE a.check_type = 'document_forensics' AND jsonb_typeof(a.details->'chargedFeeBdt') = 'number'
+         AND a.details->>'destinationCountry' IS NOT NULL
+       ORDER BY d.worker_id, a.details->>'destinationCountry', upper(a.details->>'agencyLicenseClaimed'), a.created_at DESC)
+     SELECT country, licence, count(*)::int AS audits, round(avg(multiple), 2)::float AS avg_multiple,
+            count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS recent,
+            round(avg(fee) FILTER (WHERE created_at > now() - interval '30 days'))::float AS recent_avg_fee,
+            round(avg(fee) FILTER (WHERE created_at <= now() - interval '30 days' AND created_at > now() - interval '210 days'))::float AS earlier_avg_fee
+     FROM latest GROUP BY country, licence ORDER BY avg_multiple DESC NULLS LAST, audits DESC LIMIT 50`,
+  );
+  return res.json({ routes: rows.map(row => ({
+    ...row,
+    rising: row.recent >= 2 && row.earlier_avg_fee > 0 && row.recent_avg_fee >= 1.25 * row.earlier_avg_fee,
+  })) });
 });
 
 module.exports = router;
