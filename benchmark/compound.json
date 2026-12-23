@@ -1,0 +1,19 @@
+{
+ "measuredOn": "2026-12-23",
+ "models": [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite"
+ ],
+ "scam": {
+  "total": 24,
+  "high": 22,
+  "medium": 2,
+  "low": 0
+ },
+ "legit": {
+  "total": 24,
+  "high": 1,
+  "medium": 1,
+  "low": 22
+ }
+}
