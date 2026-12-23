@@ -46,7 +46,7 @@ const cases = [...workers, 'caseworker', 'admin'];
 // [mount, { 'METHOD /path': who may pass }]. Anyone else signed in gets 403, anyone not signed in 401.
 const matrix = {
   auth: ['/api/auth', { 'POST /register': PUBLIC, 'POST /login': PUBLIC, 'GET /me': signedIn, 'POST /logout': signedIn }],
-  scam: ['/api/scam', { 'POST /check': PUBLIC, 'POST /screenshot': signedIn }],
+  scam: ['/api/scam', { 'POST /check': PUBLIC, 'POST /screenshot': signedIn, 'POST /report': workers }],
   // Open to Meta and Telegram; every call must carry the signature or secret (chatBot.test.js).
   whatsapp: ['/api/whatsapp', { 'GET /webhook': PUBLIC, 'POST /webhook': PUBLIC }],
   telegram: ['/api/telegram', { 'POST /webhook': PUBLIC }],
@@ -82,6 +82,7 @@ const matrix = {
   wages: ['/api/wages', { 'GET /': workers, 'PUT /:month': workers, 'DELETE /:month': workers }],
   admin: ['/api/admin', {
     'GET /overview': ['admin'], 'GET /audit-logs': ['admin'], 'GET /agencies': ['admin'], 'PATCH /agencies/:id/status': ['admin'], 'PATCH /corridors/:id': ['admin'],
+    'GET /scam-contacts': ['admin'], 'PATCH /scam-contacts/:id': ['admin'], 'GET /route-fees': ['admin'],
   }],
 };
 

@@ -22,6 +22,17 @@ test('the scam check flags a scam message and passes a fair offer', async ({ new
   await axe(rahim, 'scam check, high risk');
   await rahim.screenshot({ path: test.info().outputPath('scam-high.png'), fullPage: true });
 
+  // Reporting the message's numbers needs consent; only a masked hint comes back (the other project may report first).
+  const reportButton = rahim.getByRole('button', { name: t('scam.reportContacts.send') });
+  await reportButton.click();
+  await expect(rahim.getByText(t('scam.reportContacts.needConsent'))).toBeVisible();
+  await rahim.getByLabel(t('scam.reportContacts.consent')).check();
+  await reportButton.click();
+  const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const reported = new RegExp(`${escape(t('scam.reportContacts.done', { list: '01•••••••00' }))}|${escape(t('scam.reportContacts.already'))}`);
+  await expect(rahim.getByRole('status').filter({ hasText: reported })).toBeVisible();
+  await expect(rahim.getByText('01700000000')).toHaveCount(0);
+
   await rahim.getByRole('button', { name: t('scam.example.legit') }).click();
   await rahim.getByRole('button', { name: t('scam.check') }).click();
   await expect(rahim.getByRole('heading', { name: t('scam.level.low') })).toBeVisible();

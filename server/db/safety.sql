@@ -338,6 +338,28 @@ CREATE TABLE IF NOT EXISTS probashi_shield.wage_entries (
     UNIQUE (worker_id, month)
 );
 
+-- Contacts (phone, bKash/Nagad, WhatsApp, links) a worker chose to report from a scam message. Only a keyed hash
+-- and a masked hint are kept, never the message or the raw contact. One row per contact per reporter.
+CREATE TABLE IF NOT EXISTS probashi_shield.scam_contact_reports (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    contact_hash TEXT NOT NULL CHECK (contact_hash ~ '^[0-9a-f]{64}$'),
+    reporter_id BIGINT NOT NULL REFERENCES probashi_shield.users (id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('phone', 'link')),
+    hint TEXT NOT NULL CHECK (char_length(hint) BETWEEN 1 AND 80),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (contact_hash, reporter_id)
+);
+
+-- An administrator's decision on a reported contact. A warning is shown only for an approved contact that at
+-- least two different accounts reported.
+CREATE TABLE IF NOT EXISTS probashi_shield.scam_contact_reviews (
+    contact_hash TEXT PRIMARY KEY CHECK (contact_hash ~ '^[0-9a-f]{64}$'),
+    status TEXT NOT NULL CHECK (status IN ('approved', 'dismissed')),
+    reviewer_id BIGINT REFERENCES probashi_shield.users (id) ON DELETE SET NULL,
+    reason TEXT NOT NULL CHECK (char_length(reason) BETWEEN 10 AND 500),
+    reviewed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- Least-privilege application role. When an operator has created a login role named probashi_app, every
 -- migration keeps its grants in step: rows only (no DDL, no TRUNCATE), and insert and read only on the
 -- audit log. Migrations themselves keep running as the schema owner. Nothing happens if the role is absent.

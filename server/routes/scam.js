@@ -1,12 +1,13 @@
 const express = require('express');
 const multer = require('multer');
 const { pool } = require('../db/pool');
-const { authenticate, authenticateOptional } = require('../middleware/auth');
+const { authenticate, authenticateOptional, requireRole } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/rateLimit');
 const { logAudit } = require('../services/auditLogger');
 const { countPublicCheck } = require('../services/publicChecks');
 const { checkMessage, maxLength, minLength } = require('../services/scamDetector');
 const { readScreenshotText } = require('../services/forensicsEngine');
+const { contactsIn, hashContact, reportedContacts } = require('../services/reportedContacts');
 
 const router = express.Router();
 
@@ -36,6 +37,7 @@ router.post('/check', authenticateOptional, (req, res, next) => (req.user ? sign
                 FROM probashi_shield.corridors ORDER BY id`),
   ]);
   const result = await checkMessage(text, { agencies, corridors, useAi: body.useAi === true });
+  result.reported = await reportedContacts(pool, text);
   if (req.user) {
     await logAudit({
       actorId: req.user.id, targetUserId: req.user.id, action: 'SCAM_CHECK_RUN', entityType: 'user', entityId: req.user.id,
@@ -45,6 +47,32 @@ router.post('/check', authenticateOptional, (req, res, next) => (req.user ? sign
     await countPublicCheck('scam', result.level);
   }
   return res.json(result);
+});
+
+const reportLimit = rateLimit({ limit: 10, windowMs: 60 * 60_000, key: req => req.user.id });
+
+// A worker who chose to report a scam message: its phone numbers and links are kept as keyed hashes with a masked
+// hint, one row per contact and reporter. The message itself is not stored.
+router.post('/report', authenticate, requireRole('worker'), reportLimit, async (req, res) => {
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
+  if (body.consent !== true) return res.status(400).json({ error: 'Agree to report the numbers and links first.', code: 'consentRequired' });
+  if (Array.from(text).length < minLength || Array.from(text).length > maxLength) {
+    return res.status(400).json({ error: `text must contain ${minLength} to ${maxLength} characters.` });
+  }
+  const contacts = contactsIn(text).slice(0, 10);
+  if (!contacts.length) return res.status(422).json({ error: 'No phone number or link was found in this message.', code: 'noContacts' });
+  const { rowCount } = await pool.query(
+    `INSERT INTO probashi_shield.scam_contact_reports (contact_hash, reporter_id, kind, hint)
+     SELECT * FROM unnest($1::text[], array_fill($2::bigint, ARRAY[$4::int]), $3::text[], $5::text[])
+     ON CONFLICT (contact_hash, reporter_id) DO NOTHING`,
+    [contacts.map(hashContact), req.user.id, contacts.map(({ kind }) => kind), contacts.length, contacts.map(({ hint }) => hint)],
+  );
+  await logAudit({
+    actorId: req.user.id, targetUserId: req.user.id, action: 'SCAM_CONTACTS_REPORTED', entityType: 'user', entityId: req.user.id,
+    details: { found: contacts.length, added: rowCount },
+  });
+  return res.status(201).json({ contacts: contacts.map(({ kind, hint }) => ({ kind, hint })), added: rowCount });
 });
 
 const screenshotLimit = rateLimit({ limit: 10, windowMs: 15 * 60_000, key: req => req.user.id });
