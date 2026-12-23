@@ -54,7 +54,7 @@ Recruitment information can arrive in fragments. An offer letter names one agenc
 
 ## How we built it
 
-React, Vite and Tailwind provide a mobile-first web app in Bangla and English, with light and dark themes. Express and PostgreSQL (Supabase) provide authentication, role and ownership checks on every request, transactional workflows, and an append-only audit log. The Telegram bot is a webhook on the same server, sharing its checks. Gemini only reads documents and screenshots, and gives a second opinion that can never decide alone. The scam model is a logistic regression on hashed words and letter groups, trained in plain Node with no new dependency; the benchmark and its notebook are public on Kaggle. Deterministic, testable rules make every decision. A source-based assistant answers in Bangla, Banglish and English. Hosting is Vercel (client), Render (API) and Supabase (database).
+React, Vite and Tailwind provide a mobile-first web app in Bangla and English, with light and dark themes. Express and PostgreSQL (Supabase) provide authentication, role and ownership checks on every request, transactional workflows, and an append-only audit log. The Telegram bot is a webhook on the same server, sharing its checks. Gemini only reads documents and screenshots, and gives a second opinion that can never decide alone. The scam model is a logistic regression on hashed words and letter groups, trained in plain Node with no new dependency; the benchmark and its notebook are public on Kaggle. Deterministic, testable rules make every decision. A source-based assistant answers in Bangla, Banglish and English, and can read Bangla answers aloud with an Azure neural voice, since many phones have no Bangla voice; phone numbers and other personal details are masked before the text is sent, and nothing is stored. Hosting is Vercel (client), Render (API) and Supabase (database).
 
 ## Challenges we faced
 
@@ -69,7 +69,7 @@ React, Vite and Tailwind provide a mobile-first web app in Bangla and English, w
 - A clearance lapse reopens the right stages and blocks the right payment, even when the worker is offline.
 - The same checks work where workers are: on the website and in a Telegram chat.
 - Measured, with the weak numbers shown. On 80 invented messages written after we froze the checks, the rules with a small trained model called 20 of 40 scams "High risk" (recall 50%, 95% interval 35–65%) and wrongly flagged 1 of 40 honest ones (precision 95%). With Gemini added, recall was 73% and precision 94%. On the unseen part of a public set of Bangladeshi SMS, job scams caught rose from 3 of 24 to 19 of 24 with no false alarm. "Be careful" used to appear on 28 of 40 honest messages; after a change chosen on other data it appears on 7, at the cost of 3 more scams with no warning. Every number can be recomputed from the repository or the Kaggle notebook.
-- Tested end to end: server tests on PostgreSQL, an authorization matrix of all 86 API routes against every role, a browser test of the full 14-step demo on desktop in English and on mobile in Bangla, automated accessibility checks, and CI on every push.
+- Tested end to end: server tests on PostgreSQL, an authorization matrix of all 87 API routes against every role, a browser test of the full 14-step demo on desktop in English and on mobile in Bangla, automated accessibility checks, and CI on every push.
 - The production database was migrated with backups, a staging rehearsal and a dry run, and no existing record changed.
 
 ## What we learned
@@ -84,7 +84,7 @@ The safest thing a system can say may be that the evidence is incomplete. Two do
 
 - Test the interface with migrant worker organisations, and invite their staff to answer questions as volunteers.
 - Test the scam check on real messages that workers agree to share, and on real papers.
-- Bring the bot to WhatsApp once a verified business can register with Meta, and add Bangla voice.
+- Bring the bot to WhatsApp once a verified business can register with Meta, and send voice replies there too.
 - Verify fee caps for other corridors against official sources (Malaysia's is the July 2022 government figure).
 - Add email or SMS alerts and a retention policy for evidence.
 - Add a reviewed source of agency-to-corridor accreditation.

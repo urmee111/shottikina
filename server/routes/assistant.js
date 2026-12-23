@@ -3,6 +3,7 @@ const { pool } = require('../db/pool');
 const { authenticate } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/rateLimit');
 const { answer, languages } = require('../services/ragAssistant');
+const speech = require('../services/speech');
 
 const router = express.Router();
 
@@ -30,6 +31,25 @@ router.post('/chat', authenticate, rateLimit({ limit: 60, windowMs: 60_000, key:
       retrievedCount: 0,
       degraded: true,
     });
+  }
+});
+
+// Bangla read aloud for the assistant's answers. 503 with speechUnavailable tells the client to use the browser's
+// voice instead: no key is set, or Azure did not answer. Nothing is stored or logged but an error code.
+const speechLimit = rateLimit({ limit: 20, windowMs: 10 * 60_000, key: req => req.user.id });
+router.post('/speech', authenticate, speechLimit, async (req, res) => {
+  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  if (!text || Array.from(text).length > speech.maxLength || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)) {
+    return res.status(400).json({ error: `text must contain 1 to ${speech.maxLength} characters.`, code: 'speechLength' });
+  }
+  const cfg = speech.config();
+  if (!cfg) return res.status(503).json({ error: 'Read aloud is not set up on this server.', code: 'speechUnavailable' });
+  try {
+    const audio = await speech.synthesize(text, cfg);
+    return res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' }).send(audio);
+  } catch (error) {
+    console.error('Speech failed', error.code || error.name, error.status ?? '');
+    return res.status(503).json({ error: 'Read aloud is not available right now.', code: 'speechUnavailable' });
   }
 });
 

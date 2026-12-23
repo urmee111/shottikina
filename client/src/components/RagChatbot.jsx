@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import api, { apiError } from '@/api';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/format';
-import { canListen, canSpeak, listen, speak, speechLang, stopSpeaking } from '@/lib/speech';
+import { canListen, canReadAloud, listen, speakAloud, speechLang, stopSpeaking } from '@/lib/speech';
 
 const QUICK_PROMPTS = [
   { text: 'Malaysia jete 450000 taka chaitese, RL-9911 agency ki safe?', icon: Banknote },
@@ -54,8 +54,8 @@ function AssistantMessage({ message, onNotice }) {
   const { t } = useI18n();
   const live = message.mode === 'gemini_rag';
   // Bangla replies need a Bangla voice; English and Banglish (Latin letters) use an English one.
-  const readAloud = () => {
-    if (!speak(message.text, message.language === 'bn' ? 'bn-BD' : 'en-US')) onNotice(t('chat.noVoice'));
+  const readAloud = async () => {
+    if (!await speakAloud(message.text, message.language === 'bn' ? 'bn-BD' : 'en-US')) onNotice(t('chat.noVoice'));
   };
   return (
     <div className="flex max-w-[92%] items-end gap-2 self-start">
@@ -69,7 +69,7 @@ function AssistantMessage({ message, onNotice }) {
           {message.retrievedCount > 0 && (
             <span className="rounded-full border border-[var(--chat-border)] px-2 py-0.5 text-[var(--chat-muted)]">{t('chat.records', { count: message.retrievedCount })}</span>
           )}
-          {canSpeak && (
+          {canReadAloud && (
             <button type="button" onClick={readAloud} aria-label={t('chat.speak')} title={t('chat.speak')}
               className="ml-auto grid size-6 place-items-center rounded-full text-[var(--chat-muted)] hover:text-[var(--chat-fg)] focus-visible:outline-2 focus-visible:outline-current">
               <Volume2 className="size-3.5" aria-hidden="true" />

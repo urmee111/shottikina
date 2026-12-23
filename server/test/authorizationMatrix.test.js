@@ -55,7 +55,7 @@ const matrix = {
   whatsapp: ['/api/whatsapp', { 'GET /webhook': PUBLIC, 'POST /webhook': PUBLIC }],
   telegram: ['/api/telegram', { 'POST /webhook': PUBLIC }],
   directory: ['/api', { 'GET /agencies': PUBLIC, 'GET /corridors': PUBLIC, 'GET /licences/:licenceNo': PUBLIC }],
-  assistant: ['/api/assistant', { 'POST /chat': signedIn }],
+  assistant: ['/api/assistant', { 'POST /chat': signedIn, 'POST /speech': signedIn }],
   pathways: ['/api/pathways', { 'POST /recommend': signedIn }],
   documents: ['/api/documents', {
     'POST /upload': workers, 'POST /seed-demo-case': workers, 'POST /audit': workers, 'POST /simulate-risk': signedIn,

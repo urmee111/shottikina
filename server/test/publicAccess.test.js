@@ -76,7 +76,7 @@ test('everything personal still needs an account', async () => {
   for (const path of ['/journeys', '/documents', '/complaints', '/risk', '/admin/agencies', '/auth/me', '/agency-accounts/mine']) {
     assert.equal((await fetch(base + path)).status, 401, path);
   }
-  for (const path of ['/documents/upload', '/assistant/chat', '/pathways/recommend', '/complaints']) {
+  for (const path of ['/documents/upload', '/assistant/chat', '/assistant/speech', '/pathways/recommend', '/complaints']) {
     const response = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     assert.equal(response.status, 401, path);
   }

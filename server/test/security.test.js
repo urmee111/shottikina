@@ -212,3 +212,46 @@ describe('admin-only guard', () => {
     assert.equal(result.deniedLogs.length, 0);
   });
 });
+
+describe('read aloud', () => {
+  const realFetch = globalThis.fetch;
+  after(() => {
+    globalThis.fetch = realFetch;
+    delete process.env.AZURE_SPEECH_KEY;
+    delete process.env.AZURE_SPEECH_REGION;
+  });
+
+  test('without a key the server says so with 503, and bad text is refused before Azure is asked', async () => {
+    delete process.env.AZURE_SPEECH_KEY;
+    const missing = await call('POST', '/assistant/speech', { user: users.rahim, body: { text: 'ফি কত?' } });
+    assert.equal(missing.status, 503);
+    assert.equal(missing.json.code, 'speechUnavailable');
+    for (const text of ['', ' ', 'অ'.repeat(1501), 'a\u0007b', 42]) {
+      const result = await call('POST', '/assistant/speech', { user: users.rahim, body: { text } });
+      assert.equal(result.status, 400, JSON.stringify(text));
+      assert.equal(result.json.code, 'speechLength');
+    }
+  });
+
+  test('with a key it returns Azure audio, and an Azure failure becomes 503', async () => {
+    process.env.AZURE_SPEECH_KEY = 'test-key';
+    process.env.AZURE_SPEECH_REGION = 'southeastasia';
+    let azureStatus = 200;
+    globalThis.fetch = async (url, options) => {
+      if (!String(url).includes('tts.speech.microsoft.com')) return realFetch(url, options);
+      return azureStatus === 200
+        ? new Response(new Uint8Array([73, 68, 51]), { status: 200, headers: { 'content-type': 'audio/mpeg' } })
+        : new Response('denied', { status: azureStatus });
+    };
+    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenFor(users.rahim)}` };
+    const ok = await realFetch(`${base}/assistant/speech`, { method: 'POST', headers, body: JSON.stringify({ text: 'ফি কত?' }) });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('content-type'), 'audio/mpeg');
+    assert.equal(ok.headers.get('cache-control'), 'no-store');
+    assert.deepEqual([...new Uint8Array(await ok.arrayBuffer())], [73, 68, 51]);
+    azureStatus = 401;
+    const failed = await call('POST', '/assistant/speech', { user: users.rahim, body: { text: 'ফি কত?' } });
+    assert.equal(failed.status, 503);
+    assert.equal(failed.json.code, 'speechUnavailable');
+  });
+});

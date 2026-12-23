@@ -32,3 +32,27 @@ test('a worker asks an expert and a volunteer answers', async ({ newPerson, t, a
   await expect(rahim.getByRole('listitem').filter({ hasText: question }))
     .toContainText(t('ask.answeredBy', { name: `${users.caseworker.name}, Synthetic NGO` }));
 });
+
+// Read aloud (#23): a Bangla answer goes to the server's voice. Without a key the server answers 503, the device's
+// own voice is used instead, and the server is not asked again in this session.
+test('a Bangla answer is read aloud by the server voice, with the device voice as fallback', async ({ newPerson, t }) => {
+  const { users } = prepareDatabase();
+  const rahim = await newPerson();
+  await signIn(rahim, users.rahim, 'worker');
+  const spoken = [];
+  await rahim.route('**/api/assistant/speech', route => {
+    spoken.push(route.request().postDataJSON().text);
+    return route.fulfill({ status: 503, json: { error: 'Read aloud is not set up on this server.', code: 'speechUnavailable' } });
+  });
+  await rahim.getByRole('button', { name: t('chat.fab') }).click();
+  const chat = rahim.getByRole('dialog');
+  await chat.getByLabel(t('chat.question')).fill('এজেন্সিকে কত টাকা ফি দিতে হবে?');
+  await chat.getByRole('button', { name: t('chat.send') }).click();
+  const readAloud = chat.getByRole('button', { name: t('chat.speak') }).last();
+  await readAloud.click();
+  await expect.poll(() => spoken.length).toBe(1);
+  expect(spoken[0]).toMatch(/[\u0980-\u09ff]/);
+  await readAloud.click();
+  await rahim.waitForTimeout(300);
+  expect(spoken.length).toBe(1);
+});
