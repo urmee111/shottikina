@@ -72,7 +72,7 @@ React, Vite and Tailwind provide a mobile-first web app in Bangla and English, w
 
 ## What we learned
 
-Our first benchmark said the scam rules caught 37 of 40 scams. The same author had written both the rules and the test messages. When Gemini wrote the messages instead, the same rules caught 15 of 40. We improved the rules, froze them, had a new set written and published that result. We did it a second time when we added a trained model, because the first new set had been looked at too often.
+Our first benchmark said the scam rules caught 37 of 40 scams. The same author had written both the rules and the test messages. When Gemini wrote the messages instead, the same rules caught 15 of 40. We improved the rules, froze them, had a new set written and published that result. We did it a second time when we added a trained model, because the first new set had been looked at too often. We kept to this for job lures into scam compounds in Myanmar, Cambodia and Laos: tuned on one Gemini-written set, frozen, then measured once on a new one, where the check marks 22 of 24 lures "High risk" (10 before) and 1 of 24 honest messages, as before.
 
 A warning shown on almost everything stops being read. Most honest adverts were marked "Be careful" only because they gave no licence number; fixing that mattered more than catching a few more scams.
 
@@ -131,4 +131,4 @@ The safest thing a system can say may be that the evidence is incomplete. Two do
 
 **AI use (disclosure).** The author designed ShottiKina, chose every feature and decided what shipped. AI coding assistants wrote much of the code under the author's direction: OpenAI Codex with the December follow-up, GitHub Copilot with draft safety changes, and Claude Code (Anthropic) with the independent audit, remediation, tests, production migration, the benchmark and trained model, the Telegram bot, the repeated-fraud warnings and the ask-an-expert queue. Inside the app, Google Gemini reads documents and screenshots and gives a second opinion on messages; its outputs never decide on their own. Gemini also wrote the synthetic benchmark messages, as the method page says. Open-source credits and data sources are in the [README](README.md).
 
-**Timeline.** Development started on November 23, 2026; the scam benchmark, trained model and Telegram bot were added December 17–19, and the after-arrival tools, repeated-fraud warnings and ask-an-expert queue on December 23. Both fall within the GenHacks Open submission period (November 1 – December 26, 2026).
+**Timeline.** Development started on November 23, 2026; the scam benchmark, trained model and Telegram bot were added December 17–19, and the after-arrival tools, repeated-fraud warnings, ask-an-expert queue and scam-compound check on December 23. Both fall within the GenHacks Open submission period (November 1 – December 26, 2026).

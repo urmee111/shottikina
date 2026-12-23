@@ -21,6 +21,7 @@ A server test recomputes the numbers on every push and fails if the published on
 | `generate.js`, `make-documents.js` | How the Gemini-written messages and the papers were made |
 | `emscad.js`, `emscad.json` | The outside comparison below. The adverts are not copied here |
 | `train-model.js` | Trains the small model in `server/services/scamModel.json` |
+| `compound-dev.jsonl`, `compound-final.jsonl`, `compound.json` | The scam-compound sets and their one measurement, below; `generate-compound.js` and `compound.js` make them |
 | `rules-v1.json` | The levels the rules gave on December 17, before the last change |
 | `bnsms.js`, `bnsms.json` | The outside Bangla test below. The SMS are not copied here |
 | `kaggle/` | The notebook and metadata for the Kaggle copy: [dataset](https://www.kaggle.com/datasets/nowshinanamikaurmee/shottikina-scam-benchmark), [notebook](https://www.kaggle.com/code/nowshinanamikaurmee/shottikina-how-well-does-the-scam-check-work) |
@@ -94,6 +95,17 @@ How it may count was chosen on the SMS `validation` split and our `round2`. Lett
 | SMS `test`, all scam SMS | 132 of 561, 29 of 840 | 171 of 561, 29 of 840 |
 
 On `final2` the rules without the model equal the rules of December 17: the new SMS rules caught none of these WhatsApp-style messages, and the gain there is the model's. The model learned from the SMS `train` split, so the SMS `test` gain is in-distribution and easier than real life.
+
+## Scam-compound job lures (issue #32)
+
+Gangs near the borders of Myanmar, Cambodia, Laos and Thailand lure people with easy office, typing or customer-service jobs, then hold them in compounds and make them run online scams. These lures ask for no money, so the money rules miss them. `generate-compound.js` has Gemini write such lures and honest messages about work, study or travel in the region, 8 per label and language. The rule was widened on `compound-dev.jsonl` (48 messages) only, frozen in commit `109fa87`, and then `compound-final.jsonl` was written and measured once with `node compound.js final`, which writes `compound.json`.
+
+| `compound_final` (48), measured once | Rule of commit `cf6153e` | Rule now |
+| --- | --- | --- |
+| Lures marked "High risk" | 10 of 24 | 22 of 24 (2 "Be careful", none with no warning) |
+| Honest messages marked "High risk" | 1 of 24 | 1 of 24 |
+
+The one honest message marked "High risk" asks whether a call promising a job abroad is a fraud; the `guarantee` rule flags it, before and after. The change left every level in `predictions.csv` as it was, so the `final2` result above is untouched. Limits: the set is small, short and written by Gemini (`gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`). A lure that names no place, such as an office job in Dubai, is left to the other checks.
 
 ## Definitions and limits
 

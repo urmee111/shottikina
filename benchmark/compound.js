@@ -23,7 +23,7 @@ const messages = fs.readFileSync(file(`compound-${split}.jsonl`), 'utf8').trim()
   if (split === 'dev') {
     for (const row of rows) console.log(`${row.label}\t${row.level}\t${row.codes.join(',')}\t${row.text.slice(0, 140).replace(/\s+/g, ' ')}`);
   } else {
-    fs.writeFileSync(file('compound.json'), `${JSON.stringify({ measuredOn: new Date().toISOString().slice(0, 10), model: messages[0]?.model, ...summary }, null, 1)}\n`);
+    fs.writeFileSync(file('compound.json'), `${JSON.stringify({ measuredOn: new Date().toISOString().slice(0, 10), models: [...new Set(messages.map(message => message.model))], ...summary }, null, 1)}\n`);
   }
   console.log(JSON.stringify(summary));
 })();

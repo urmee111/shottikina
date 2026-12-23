@@ -33,6 +33,7 @@ export default function MethodPage() {
   const { rules } = head;
   const papers = results.documents;
   const outside = results.emscad;
+  const { compound } = results;
   const caught = item => `${item.tp}/${item.tp + item.fn}`;
   const alarms = item => `${item.fp}/${item.fp + item.tn}`;
   const ways = ['rulesV1', 'rules', 'gemini', 'hybrid'].filter(way => head[way]);
@@ -93,6 +94,15 @@ export default function MethodPage() {
               percent: percent(papers.extraction.all.accuracy), exact: papers.auditOnTypedFields.exact,
               end: papers.auditOnGeminiFields.exact, extra: papers.auditOnGeminiFields.falseFindings,
               lost: papers.auditOnGeminiFields.findingsExpected - papers.auditOnGeminiFields.findingsFound,
+            }} />
+          </Block>
+        )}
+
+        {compound && (
+          <Block title={t('method.compoundTitle')}>
+            <List keys={['compound1', 'compound2', 'compound3']} vars={{
+              date: formatDate(compound.measuredOn), total: compound.scam.total + compound.legit.total, scams: compound.scam.total, legit: compound.legit.total,
+              caught: compound.scam.high, before: compound.before.scamHigh, alarms: compound.legit.high,
             }} />
           </Block>
         )}
