@@ -1,13 +1,15 @@
 const express = require('express');
 const multer = require('multer');
 const { pool } = require('../db/pool');
-const { authenticate, authenticateOptional, requireRole } = require('../middleware/auth');
+const { authenticate, authenticateOptional, isRecordId, requireRole } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/rateLimit');
 const { logAudit } = require('../services/auditLogger');
 const { countPublicCheck } = require('../services/publicChecks');
 const { checkMessage, maxLength, minLength } = require('../services/scamDetector');
 const { readScreenshotText } = require('../services/forensicsEngine');
 const { contactsIn, hashContact, reportedContacts } = require('../services/reportedContacts');
+const { requestError } = require('../services/safetyRecords');
+const { followUpDays, readFollowUp, signFollowUp } = require('../services/scamFollowups');
 
 const router = express.Router();
 
@@ -38,6 +40,8 @@ router.post('/check', authenticateOptional, (req, res, next) => (req.user ? sign
   ]);
   const result = await checkMessage(text, { agencies, corridors, useAi: body.useAi === true });
   result.reported = await reportedContacts(pool, text);
+  // A worker may choose to be asked later whether they paid; nothing is kept unless they do.
+  if (req.user?.role === 'worker' && result.level === 'high') result.followUpToken = signFollowUp(req.user.id, result.checks.fee);
   if (req.user) {
     await logAudit({
       actorId: req.user.id, targetUserId: req.user.id, action: 'SCAM_CHECK_RUN', entityType: 'user', entityId: req.user.id,
@@ -98,6 +102,70 @@ router.post('/screenshot', authenticate, screenshotLimit, (req, res, next) => sc
     if (error.code === 'MANUAL_INPUT_REQUIRED') return res.status(503).json({ error: 'The screenshot could not be read now. Paste the text instead.', code: 'screenshotUnreadable' });
     throw error;
   }
+});
+
+const followUpLimit = rateLimit({ limit: 20, windowMs: 60 * 60_000, key: req => req.user.id });
+const totalsLimit = rateLimit({ limit: 30, windowMs: 60_000 });
+const answers = new Set(['not_paid', 'paid', 'skipped']);
+const maxOpenFollowUps = 20;
+
+// "Ask me in a few days whether I paid": takes the signed note from a high-risk check the worker just made.
+router.post('/followups', authenticate, requireRole('worker'), followUpLimit, async (req, res) => {
+  const note = readFollowUp(req.body?.token, req.user.id);
+  if (!note) throw requestError(400, 'Check the message again, then choose to be asked later.', 'followUpExpired');
+  const { rows: [{ open }] } = await pool.query(
+    'SELECT count(*)::int AS open FROM probashi_shield.scam_followups WHERE worker_id = $1 AND answer IS NULL', [req.user.id],
+  );
+  if (open >= maxOpenFollowUps) throw requestError(429, 'Answer the questions you already have first.', 'followUpLimit');
+  const { rows: [followUp] } = await pool.query(
+    `INSERT INTO probashi_shield.scam_followups (worker_id, check_id, fee_bdt, ask_after)
+     VALUES ($1, $2, $3, now() + make_interval(days => $4::int)) ON CONFLICT (check_id) DO NOTHING RETURNING id, ask_after`,
+    [req.user.id, note.checkId, note.feeBdt, followUpDays],
+  );
+  if (!followUp) throw requestError(409, 'You already chose to be asked about this check.', 'followUpExists');
+  await logAudit({
+    actorId: req.user.id, targetUserId: req.user.id, action: 'SCAM_FOLLOWUP_SET', entityType: 'scam_followup', entityId: followUp.id, details: {},
+  });
+  return res.status(201).json({ id: followUp.id, askAfter: followUp.ask_after });
+});
+
+// The worker's follow-ups that are due and not yet answered.
+router.get('/followups', authenticate, requireRole('worker'), async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT id, fee_bdt::float8 AS "feeBdt", created_at AS "checkedAt" FROM probashi_shield.scam_followups
+     WHERE worker_id = $1 AND answer IS NULL AND ask_after <= now() ORDER BY id LIMIT 5`, [req.user.id],
+  );
+  return res.json({ due: rows });
+});
+
+// Everyone's answers, for the method page. Demo accounts are left out, so a demonstration cannot change the totals.
+router.get('/followups/totals', totalsLimit, async (req, res) => {
+  const { rows: [row] } = await pool.query(
+    `SELECT count(*) FILTER (WHERE f.answer IS NOT NULL OR f.ask_after <= now())::int AS asked,
+            count(*) FILTER (WHERE f.answer = 'not_paid')::int AS "notPaid",
+            count(*) FILTER (WHERE f.answer = 'paid')::int AS paid,
+            count(*) FILTER (WHERE f.answer = 'skipped')::int AS skipped,
+            COALESCE(sum(f.fee_bdt) FILTER (WHERE f.answer = 'not_paid'), 0)::float8 AS "notPaidFeeBdt"
+     FROM probashi_shield.scam_followups f JOIN probashi_shield.users u ON u.id = f.worker_id
+     WHERE lower(u.email) NOT LIKE '%@demo.com'`,
+  );
+  return res.json(row ?? { asked: 0, notPaid: 0, paid: 0, skipped: 0, notPaidFeeBdt: 0 });
+});
+
+router.put('/followups/:id', authenticate, requireRole('worker'), followUpLimit, async (req, res) => {
+  const answer = req.body?.answer;
+  if (!answers.has(answer)) throw requestError(400, 'Answer not_paid, paid or skipped.', 'followUpAnswer');
+  if (!isRecordId(req.params.id)) throw requestError(404, 'There is no open question with that number.', 'recordUnavailable');
+  const { rows: [followUp] } = await pool.query(
+    `UPDATE probashi_shield.scam_followups SET answer = $3, answered_at = now()
+     WHERE id = $1 AND worker_id = $2 AND answer IS NULL AND ask_after <= now() RETURNING id`,
+    [req.params.id, req.user.id, answer],
+  );
+  if (!followUp) throw requestError(404, 'There is no open question with that number.', 'recordUnavailable');
+  await logAudit({
+    actorId: req.user.id, targetUserId: req.user.id, action: 'SCAM_FOLLOWUP_ANSWERED', entityType: 'scam_followup', entityId: followUp.id, details: { answer },
+  });
+  return res.json({ id: followUp.id, answer });
 });
 
 module.exports = router;

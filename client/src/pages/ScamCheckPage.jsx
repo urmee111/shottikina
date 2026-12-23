@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import api, { apiError } from '@/api';
 import { useAuth } from '@/auth';
 import { COUNTRIES } from '@/data/officialGuide';
-import { formatBdt, formatNumber } from '@/format';
+import { formatBdt, formatDate, formatNumber } from '@/format';
 import { useI18n } from '@/i18n';
 import CheckYourself from '@/components/CheckYourself';
 import { TraceDetails } from '@/components/DecisionTrace';
@@ -76,6 +76,40 @@ function ReportContacts({ text }) {
       <ErrorAlert error={error} className="mb-0" />
       <Button type="button" variant="outline" size="sm" className="min-h-9" disabled={busy} onClick={send}>{busy && <Spinner />}{t('scam.reportContacts.send')}</Button>
     </fieldset>
+  );
+}
+
+// After a high-risk result a worker may choose to be asked, a few days later, whether they paid (issue #34). The
+// server keeps only the fee the message asked for, never the message.
+function FollowUpOffer({ token }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [askAfter, setAskAfter] = useState(null);
+  const [error, setError] = useState(null);
+
+  async function accept() {
+    setBusy(true);
+    setError(null);
+    try {
+      const { data } = await api.post('/scam/followups', { token });
+      setAskAfter(data.askAfter);
+    } catch (failure) {
+      const problem = apiError(failure);
+      const code = problem.data?.code;
+      setError(['followUpExpired', 'followUpExists', 'followUpLimit'].includes(code) ? { message: t(`followUp.error.${code}`) } : problem);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (askAfter) return <p role="status" className="mt-3 text-sm text-pass">{t('followUp.set', { date: formatDate(askAfter) })}</p>;
+  return (
+    <div className="mt-4 space-y-2 rounded-[14px] border border-foreground/10 p-3">
+      <p className="font-semibold">{t('followUp.offerTitle')}</p>
+      <p className="text-muted-foreground">{t('followUp.offerHint')}</p>
+      <ErrorAlert error={error} className="mb-0" />
+      <Button type="button" variant="outline" size="sm" className="min-h-9" disabled={busy} onClick={accept}>{busy && <Spinner />}{t('followUp.offer')}</Button>
+    </div>
   );
 }
 
@@ -157,6 +191,7 @@ function Result({ result, text }) {
             {result.level !== 'low' && <Link className={buttonVariants({ size: 'sm', variant: 'outline' })} to="/risk">{t('scam.report')}</Link>}
           </div>
           {user?.role === 'worker' && result.level !== 'low' && <ReportContacts key={text} text={text} />}
+          {result.followUpToken && <FollowUpOffer key={result.followUpToken} token={result.followUpToken} />}
           <CheckYourself country={checks.destination} />
         </section>
         {result.ai.requested && result.ai.status === 'unavailable' && <p className="text-xs text-muted-foreground">{t('scam.aiUnavailable')}</p>}

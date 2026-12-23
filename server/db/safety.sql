@@ -380,6 +380,22 @@ CREATE TABLE IF NOT EXISTS probashi_shield.expert_questions (
 CREATE INDEX IF NOT EXISTS ix_expert_questions_worker ON probashi_shield.expert_questions (worker_id, id DESC);
 CREATE INDEX IF NOT EXISTS ix_expert_questions_open ON probashi_shield.expert_questions (status, id);
 
+-- "Did you end up paying?" (issue #34): a worker who chose, after a high-risk check, to be asked a few days later.
+-- Only the fee the message asked for (read by the rules) is kept, never the message. check_id is the one-time id of
+-- the signed check, so one check is followed up once.
+CREATE TABLE IF NOT EXISTS probashi_shield.scam_followups (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    worker_id BIGINT NOT NULL REFERENCES probashi_shield.users (id) ON DELETE CASCADE,
+    check_id UUID NOT NULL UNIQUE,
+    fee_bdt NUMERIC(12, 0) CHECK (fee_bdt IS NULL OR fee_bdt > 0),
+    ask_after TIMESTAMPTZ NOT NULL,
+    answer TEXT CHECK (answer IS NULL OR answer IN ('not_paid', 'paid', 'skipped')),
+    answered_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK ((answer IS NULL) = (answered_at IS NULL))
+);
+CREATE INDEX IF NOT EXISTS ix_scam_followups_open ON probashi_shield.scam_followups (worker_id, ask_after) WHERE answer IS NULL;
+
 -- Least-privilege application role. When an operator has created a login role named probashi_app, every
 -- migration keeps its grants in step: rows only (no DDL, no TRUNCATE), and insert and read only on the
 -- audit log. Migrations themselves keep running as the schema owner. Nothing happens if the role is absent.

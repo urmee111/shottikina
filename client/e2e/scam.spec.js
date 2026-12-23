@@ -33,6 +33,11 @@ test('the scam check flags a scam message and passes a fair offer', async ({ new
   await expect(rahim.getByRole('status').filter({ hasText: reported })).toBeVisible();
   await expect(rahim.getByText('01700000000')).toHaveCount(0);
 
+  // Being asked later whether they paid is the worker's own choice; nothing is kept until they press it.
+  await rahim.getByRole('button', { name: t('followUp.offer') }).click();
+  const askLater = new RegExp(escape(t('followUp.set', { date: 'DATE' })).replace('DATE', '.+'));
+  await expect(rahim.getByRole('status').filter({ hasText: askLater })).toBeVisible();
+
   await rahim.getByRole('button', { name: t('scam.example.legit') }).click();
   await rahim.getByRole('button', { name: t('scam.check') }).click();
   await expect(rahim.getByRole('heading', { name: t('scam.level.low') })).toBeVisible();
@@ -51,4 +56,24 @@ test('the scam check flags a scam message and passes a fair offer', async ({ new
   const fatema = await newPerson();
   await signIn(fatema, users.fatema, 'nominee');
   await expect(fatema.getByRole('link', { name: t('nav.scam') }).filter({ visible: true }).first()).toBeVisible();
+});
+
+// A follow-up that is due is asked on whatever page the worker opens, and the answer shows in the public totals,
+// where demo accounts are not counted.
+test('a worker is asked whether they paid after a high-risk check, and the method page counts the answer', async ({ newPerson, t, axe }) => {
+  const { users } = prepareDatabase();
+  const worker = await newPerson();
+  await signIn(worker, users.reporterA, 'worker');
+  const prompt = worker.getByRole('region', { name: t('followUp.question') });
+  await expect(prompt).toBeVisible();
+  await axe(worker, 'follow-up question');
+  await worker.goto('/method');
+  await expect(worker.getByText(t('method.followUpTotals', { asked: 1, notPaid: 0, paid: 0, skipped: 0 }))).toBeVisible();
+
+  await prompt.getByRole('button', { name: t('followUp.answer.not_paid') }).click();
+  await expect(worker.getByRole('status').filter({ hasText: t('followUp.thanks.not_paid') })).toBeVisible();
+  await expect(prompt).toHaveCount(0);
+  await worker.reload();
+  await expect(worker.getByText(t('method.followUpTotals', { asked: 1, notPaid: 1, paid: 0, skipped: 0 }))).toBeVisible();
+  await expect(worker.getByRole('region', { name: t('followUp.question') })).toHaveCount(0);
 });
