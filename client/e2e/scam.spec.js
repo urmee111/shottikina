@@ -77,3 +77,39 @@ test('a worker is asked whether they paid after a high-risk check, and the metho
   await expect(worker.getByText(t('method.followUpTotals', { asked: 1, notPaid: 1, paid: 0, skipped: 0 }))).toBeVisible();
   await expect(worker.getByRole('region', { name: t('followUp.question') })).toHaveCount(0);
 });
+
+// Sharing a message for the real test set needs no account and keeps only the hidden copy; an NGO partner (a
+// caseworker account) labels it without the app's verdict, and the method page counts it.
+test('a shared message is kept hidden and a caseworker labels it', async ({ newPerson, t, axe }) => {
+  const { users } = prepareDatabase();
+  const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const visitor = await newPerson();
+  await visitor.goto('/scam-check');
+  await visitor.getByRole('button', { name: t('scam.example.bn') }).click();
+  await visitor.getByRole('button', { name: t('scam.check'), exact: true }).click();
+  await expect(visitor.getByRole('heading', { name: t('scam.level.high') })).toBeVisible();
+  await visitor.getByText(t('share.title')).click();
+  const kept = visitor.getByLabel(t('share.text'));
+  await expect(kept).toHaveValue(/\[phone\]/);
+  await expect(kept).not.toHaveValue(/01700000000|০১৭০০০০০০০০/);
+  await visitor.getByRole('button', { name: t('share.send') }).click();
+  await expect(visitor.getByText(t('share.needConsent'))).toBeVisible();
+  await visitor.getByLabel(t('share.consent')).check();
+  await axe(visitor, 'share a message');
+  await visitor.getByRole('button', { name: t('share.send') }).click();
+  await expect(visitor.getByRole('status').filter({ hasText: t('share.done') })).toBeVisible();
+
+  const caseworker = await newPerson();
+  await signIn(caseworker, users.caseworker, 'caseworker');
+  await caseworker.goto('/ask');
+  await expect(caseworker.getByRole('heading', { name: t('shared.queueTitle') })).toBeVisible();
+  const labels = caseworker.getByRole('group', { name: new RegExp(escape(t('shared.labelFor', { id: 'ID' })).replace('ID', '\\d+')) });
+  await expect(labels).toHaveCount(1);
+  await axe(caseworker, 'label shared messages');
+  await labels.getByRole('button', { name: t('shared.label.scam') }).click();
+  await expect(caseworker.getByText(t('shared.queueEmpty'))).toBeVisible();
+
+  await caseworker.goto('/method');
+  const counted = [0, 1].map(heldOut => escape(t('method.sharedTotals', { shared: 1, labelled: 1, scam: 1, legit: 0, unclear: 0, heldOut })));
+  await expect(caseworker.getByText(new RegExp(counted.join('|')))).toBeVisible();
+});

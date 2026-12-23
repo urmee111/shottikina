@@ -10,6 +10,7 @@ const { readScreenshotText } = require('../services/forensicsEngine');
 const { contactsIn, hashContact, reportedContacts } = require('../services/reportedContacts');
 const { requestError } = require('../services/safetyRecords');
 const { followUpDays, readFollowUp, signFollowUp } = require('../services/scamFollowups');
+const { anonymise, labels, shareMessage } = require('../services/sharedMessages');
 
 const router = express.Router();
 
@@ -40,6 +41,8 @@ router.post('/check', authenticateOptional, (req, res, next) => (req.user ? sign
   ]);
   const result = await checkMessage(text, { agencies, corridors, useAi: body.useAi === true });
   result.reported = await reportedContacts(pool, text);
+  // What would be kept if the person chooses to share the message: shown to them first, never stored here.
+  result.shareText = anonymise(text);
   // A worker may choose to be asked later whether they paid; nothing is kept unless they do.
   if (req.user?.role === 'worker' && result.level === 'high') result.followUpToken = signFollowUp(req.user.id, result.checks.fee);
   if (req.user) {
@@ -166,6 +169,60 @@ router.put('/followups/:id', authenticate, requireRole('worker'), followUpLimit,
     actorId: req.user.id, targetUserId: req.user.id, action: 'SCAM_FOLLOWUP_ANSWERED', entityType: 'scam_followup', entityId: followUp.id, details: { answer },
   });
   return res.json({ id: followUp.id, answer });
+});
+
+const shareLimit = rateLimit({ limit: 10, windowMs: 60 * 60_000, key: req => req.user.id });
+const publicShareLimit = rateLimit({ limit: 5, windowMs: 60 * 60_000 });
+const labellers = ['caseworker', 'admin'];
+
+// Shares a message for the real test set, with or without an account. The text is hidden again here, whatever the
+// client sent, and is kept with nothing that links it to the person: no account, no address, no audit entry.
+router.post('/share', authenticateOptional, (req, res, next) => (req.user ? shareLimit : publicShareLimit)(req, res, next), async (req, res) => {
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+  if (body.consent !== true) throw requestError(400, 'Agree to share the message first.', 'consentRequired');
+  if (typeof body.text !== 'string') throw requestError(400, `text must contain ${minLength} to ${maxLength} characters.`, 'shareLength');
+  const shared = await shareMessage(pool, body.text, 'web');
+  if (!shared.stored) throw requestError(400, `text must contain ${minLength} to ${maxLength} characters.`, 'shareLength');
+  return res.status(shared.duplicate ? 200 : 201).json(shared);
+});
+
+// The labelling queue for NGO partners (caseworker accounts): oldest unlabelled first. Neither the app's verdict nor
+// the message's split is shown, so neither can steer the label.
+router.get('/shared', authenticate, requireRole(...labellers), async (req, res) => {
+  const [{ rows: messages }, { rows: [counts] }] = await Promise.all([
+    pool.query(`SELECT id, text, created_at AS "createdAt" FROM probashi_shield.shared_messages
+                WHERE label IS NULL ORDER BY id LIMIT 20`),
+    pool.query(`SELECT count(*) FILTER (WHERE label IS NULL)::int AS open, count(*) FILTER (WHERE label IS NOT NULL)::int AS labelled
+                FROM probashi_shield.shared_messages`),
+  ]);
+  return res.json({ messages, ...(counts ?? { open: 0, labelled: 0 }) });
+});
+
+router.patch('/shared/:id', authenticate, requireRole(...labellers), async (req, res) => {
+  const label = req.body?.label;
+  if (!labels.has(label)) throw requestError(400, 'Label it scam, legit or unclear.', 'sharedLabel');
+  if (!isRecordId(req.params.id)) throw requestError(404, 'That message is not waiting for a label.', 'recordUnavailable');
+  const { rows: [message] } = await pool.query(
+    `UPDATE probashi_shield.shared_messages SET label = $2, labelled_by = $3, labelled_at = now()
+     WHERE id = $1 AND label IS NULL RETURNING id`, [req.params.id, label, req.user.id],
+  );
+  if (!message) throw requestError(404, 'That message is not waiting for a label.', 'recordUnavailable');
+  await logAudit({
+    actorId: req.user.id, action: 'SHARED_MESSAGE_LABELLED', entityType: 'shared_message', entityId: message.id, details: { label },
+  });
+  return res.json({ id: message.id, label });
+});
+
+// How many messages were shared and labelled, for the method page. Counts only, never a message.
+router.get('/shared/totals', totalsLimit, async (req, res) => {
+  const { rows: [row] } = await pool.query(
+    `SELECT count(*)::int AS shared, count(label)::int AS labelled,
+            count(*) FILTER (WHERE label = 'scam')::int AS scam, count(*) FILTER (WHERE label = 'legit')::int AS legit,
+            count(*) FILTER (WHERE label = 'unclear')::int AS unclear,
+            count(*) FILTER (WHERE split = 'test' AND label IN ('scam', 'legit'))::int AS "heldOut"
+     FROM probashi_shield.shared_messages`,
+  );
+  return res.json(row ?? { shared: 0, labelled: 0, scam: 0, legit: 0, unclear: 0, heldOut: 0 });
 });
 
 module.exports = router;

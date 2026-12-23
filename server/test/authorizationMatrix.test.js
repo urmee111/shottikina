@@ -49,6 +49,7 @@ const matrix = {
   scam: ['/api/scam', {
     'POST /check': PUBLIC, 'POST /screenshot': signedIn, 'POST /report': workers,
     'POST /followups': workers, 'GET /followups': workers, 'GET /followups/totals': PUBLIC, 'PUT /followups/:id': workers,
+    'POST /share': PUBLIC, 'GET /shared': ['caseworker', 'admin'], 'PATCH /shared/:id': ['caseworker', 'admin'], 'GET /shared/totals': PUBLIC,
   }],
   // Open to Meta and Telegram; every call must carry the signature or secret (chatBot.test.js).
   whatsapp: ['/api/whatsapp', { 'GET /webhook': PUBLIC, 'POST /webhook': PUBLIC }],
