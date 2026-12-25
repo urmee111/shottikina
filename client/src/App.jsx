@@ -4,6 +4,7 @@ import { AuthProvider, homeFor, landingFor, useAuth } from '@/auth';
 import { I18nProvider, useI18n } from '@/i18n';
 import { ThemeProvider } from '@/theme';
 import AppNavbar from '@/components/AppNavbar';
+import Brand from '@/components/Brand';
 import FollowUpPrompt from '@/components/FollowUpPrompt';
 import PageBoundary from '@/components/PageBoundary';
 import ServerWakeNotice from '@/components/ServerWakeNotice';
@@ -55,6 +56,56 @@ function ToLogin() {
   return <Navigate to="/login" replace state={{ from: pathname + search }} />;
 }
 
+const footerLink = 'inline-flex min-h-8 items-center text-sm text-muted-foreground transition-colors hover:text-foreground';
+
+function FooterColumn({ title, children }) {
+  return (
+    <div>
+      <h2 className="mb-2 text-sm font-semibold">{title}</h2>
+      <ul className="space-y-0.5">{children}</ul>
+    </div>
+  );
+}
+
+// Brand and links in columns, the helpline on its own, the disclaimer and copyright in a bottom row.
+function SiteFooter() {
+  const { t } = useI18n();
+  return (
+    <footer className="print:hidden mt-6 border-t border-border bg-card/50">
+      <div className="mx-auto grid max-w-[1320px] grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:px-12">
+        <div className="col-span-2 max-w-xs sm:col-span-1">
+          <Brand tone="light" />
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t('footer.tagline')}</p>
+        </div>
+        <FooterColumn title={t('footer.tools')}>
+          <li><Link className={footerLink} to="/scam-check">{t('nav.scam')}</Link></li>
+          <li><Link className={footerLink} to="/directory">{t('nav.directory')}</Link></li>
+          <li><Link className={footerLink} to="/guide">{t('nav.guide')}</Link></li>
+          <li><Link className={footerLink} to="/debt">{t('debt.title')}</Link></li>
+        </FooterColumn>
+        <FooterColumn title={t('footer.project')}>
+          <li><Link className={footerLink} to="/about">{t('footer.about')}</Link></li>
+          <li><Link className={footerLink} to="/method">{t('method.title')}</Link></li>
+          <li><Link className={footerLink} to="/terms">{t('footer.terms')}</Link></li>
+          <li><a className={footerLink} href="https://github.com/urmee111/shottikina" target="_blank" rel="noreferrer">GitHub</a></li>
+        </FooterColumn>
+        <div className="col-span-2 sm:col-span-1">
+          <h2 className="mb-2 text-sm font-semibold">{t('footer.help')}</h2>
+          <a href="tel:16135" className="font-heading text-2xl font-bold text-primary underline-offset-4 hover:underline">16135</a>
+          <p className="mt-1 text-sm text-muted-foreground">{t('footer.helpline')}</p>
+        </div>
+      </div>
+      {/* Room below for the phone tab bar and the chat button. */}
+      <div className="border-t border-border">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-4 pt-4 pb-[calc(6rem+var(--tabbar,0px))] text-xs text-muted-foreground sm:px-8 md:flex-row md:justify-between md:gap-8 lg:px-12">
+          <p className="max-w-3xl">{t('footer.disclaimer')}</p>
+          <p className="shrink-0">© 2026 সত্যি কিনা · ShottiKina</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 function Page({ children }) {
   const { user } = useAuth();
   const { t } = useI18n();
@@ -73,11 +124,7 @@ function Page({ children }) {
           <PageBoundary>{children}</PageBoundary>
         </Suspense>
       </main>
-      <footer className="print:hidden mx-auto max-w-[1320px] px-4 pt-6 pb-[calc(7rem+var(--tabbar,0px))] text-center text-[11.5px] text-muted-foreground sm:px-8 lg:px-12">
-        {t('footer.text')} · <Link className="inline-flex min-h-6 items-center underline underline-offset-4" to="/method">{t('method.title')}</Link>
-        {' · '}<Link className="inline-flex min-h-6 items-center underline underline-offset-4" to="/about">{t('footer.about')}</Link>
-        {' · '}<Link className="inline-flex min-h-6 items-center underline underline-offset-4" to="/terms">{t('footer.terms')}</Link>
-      </footer>
+      <SiteFooter />
       {/* The assistant answers from the person's own records, so it needs an account. */}
       {user && <div className="print:hidden"><PageBoundary fallback={null}><Suspense><RagChatbot key={`chat-${user.id}`} /></Suspense></PageBoundary></div>}
       {tabs && <TabBar user={user} />}
