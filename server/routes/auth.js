@@ -154,7 +154,7 @@ function session(account) {
   return { token, user };
 }
 
-// Phone sign-in (services/otp.js). The number is proven by an SMS code that Twilio checks. A known number signs in;
+// Phone sign-in (services/otp.js). The number is proven by a one-time SMS code (textbee or Twilio). A known number signs in;
 // a new one gets a short ticket to choose a name, so the code is not spent twice. Only worker accounts are made, and
 // staff roles are never given to a phone account, so a stolen SIM cannot reach staff data.
 const otpWindowMs = 15 * 60 * 1000;
@@ -190,7 +190,7 @@ router.post('/phone/start', rateLimit({ limit: 3, windowMs: otpWindowMs, key: ph
   return res.status(202).json({ sent: true });
 });
 
-// Twilio allows only a few checks per code, and these limits stop guessing across fresh codes.
+// Each code allows only 5 checks, and these limits stop guessing across fresh codes.
 router.post('/phone/verify', rateLimit({ limit: 10, windowMs: otpWindowMs, key: phoneKey }), rateLimit({ limit: 30, windowMs: otpWindowMs }), async (req, res) => {
   const input = phoneInput(req, res);
   if (!input) return undefined;
