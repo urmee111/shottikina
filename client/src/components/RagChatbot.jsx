@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BadgeCheck, Banknote, BookOpen, Building2, Check, ChevronDown, Compass, Mic, MicOff, Palette, Route, Scale,
-  SearchCheck, SendHorizontal, ShieldAlert, Sparkles, SquarePen, Volume2, X,
+  SearchCheck, SendHorizontal, ShieldAlert, Sparkles, Square, SquarePen, Volume2, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import api, { apiError } from '@/api';
@@ -53,9 +53,19 @@ function BotAvatar() {
 function AssistantMessage({ message, onNotice }) {
   const { t } = useI18n();
   const live = message.mode === 'gemini_rag';
+  const [playing, setPlaying] = useState(false);
   // Bangla replies need a Bangla voice; English and Banglish (Latin letters) use an English one.
+  // A second press stops the reading.
   const readAloud = async () => {
-    if (!await speakAloud(message.text, message.language === 'bn' ? 'bn-BD' : 'en-US')) onNotice(t('chat.noVoice'));
+    if (playing) {
+      stopSpeaking();
+      return;
+    }
+    setPlaying(true);
+    if (!await speakAloud(message.text, message.language === 'bn' ? 'bn-BD' : 'en-US', () => setPlaying(false))) {
+      setPlaying(false);
+      onNotice(t('chat.noVoice'));
+    }
   };
   return (
     <div className="flex max-w-[92%] items-end gap-2 self-start">
@@ -70,9 +80,9 @@ function AssistantMessage({ message, onNotice }) {
             <span className="rounded-full border border-[var(--chat-border)] px-2 py-0.5 text-[var(--chat-muted)]">{t('chat.records', { count: message.retrievedCount })}</span>
           )}
           {canReadAloud && (
-            <button type="button" onClick={readAloud} aria-label={t('chat.speak')} title={t('chat.speak')}
-              className="ml-auto grid size-6 place-items-center rounded-full text-[var(--chat-muted)] hover:text-[var(--chat-fg)] focus-visible:outline-2 focus-visible:outline-current">
-              <Volume2 className="size-3.5" aria-hidden="true" />
+            <button type="button" onClick={readAloud} aria-label={t('chat.speak')} aria-pressed={playing} title={t(playing ? 'chat.speakStop' : 'chat.speak')}
+              className={cn('ml-auto grid size-6 place-items-center rounded-full hover:text-[var(--chat-fg)] focus-visible:outline-2 focus-visible:outline-current', playing ? 'text-[var(--chat-fg)]' : 'text-[var(--chat-muted)]')}>
+              {playing ? <Square className="size-3 fill-current" aria-hidden="true" /> : <Volume2 className="size-3.5" aria-hidden="true" />}
             </button>
           )}
         </div>
@@ -141,6 +151,14 @@ export default function RagChatbot() {
 
   useEffect(() => { localStorage.setItem(THEME_KEY, theme); }, [theme]);
 
+  // The question box grows with its text, voice-filled text included, up to about five lines.
+  useEffect(() => {
+    const box = inputRef.current;
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = `${Math.min(box.scrollHeight, 120)}px`;
+  }, [input, open]);
+
   // Voice input fills the box for the worker to check and send; it is never sent unheard.
   function toggleListening() {
     if (listening) {
@@ -150,9 +168,11 @@ export default function RagChatbot() {
     setNotice('');
     stopSpeaking();
     setListening(true);
+    // Each result replaces the last one heard, after whatever was already typed.
+    const typed = input.trim();
     stopListeningRef.current = listen({
       lang: speechLang(language, lang),
-      onText: text => setInput(current => (current ? `${current} ${text}` : text).slice(0, 1000)),
+      onText: text => setInput((typed ? `${typed} ${text}` : text).slice(0, 1000)),
       onEnd: () => { setListening(false); inputRef.current?.focus(); },
       onError: code => setNotice(t(code === 'not-allowed' || code === 'service-not-allowed' ? 'chat.micBlocked' : 'chat.voiceError')),
     });
@@ -310,7 +330,7 @@ export default function RagChatbot() {
           )}
 
           <form className="mt-2 border-t border-[var(--chat-border)] px-3.5 pt-3 pb-4" onSubmit={event => { event.preventDefault(); send(input); }}>
-            <div className="flex items-center gap-2">
+            <div className="flex items-end gap-2">
               <label className="relative shrink-0">
                 <span className="sr-only">{t('chat.language')}</span>
                 <select
@@ -324,10 +344,17 @@ export default function RagChatbot() {
                 </select>
                 <ChevronDown className="pointer-events-none absolute top-1/2 right-2 size-3 -translate-y-1/2 text-[var(--chat-soft-fg)]" aria-hidden="true" />
               </label>
-              <input
-                ref={inputRef} aria-label={t('chat.question')} maxLength={1000} placeholder={t('chat.placeholder')}
+              <textarea
+                ref={inputRef} aria-label={t('chat.question')} maxLength={1000} placeholder={t('chat.placeholder')} rows={1}
                 value={input} onChange={event => setInput(event.target.value)}
-                className="h-10 min-w-0 flex-1 rounded-[9px] border border-[var(--chat-border)] bg-transparent px-3 text-[13px] outline-none placeholder:text-[var(--chat-muted)] focus:border-[var(--chat-hover)]"
+                onKeyDown={(event) => {
+                  // Enter sends, as the one-line box did; Shift+Enter starts a new line.
+                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    send(input);
+                  }
+                }}
+                className="min-h-10 min-w-0 flex-1 resize-none rounded-[9px] border border-[var(--chat-border)] bg-transparent px-3 py-2.5 text-[13px] leading-5 outline-none placeholder:text-[var(--chat-muted)] focus:border-[var(--chat-hover)]"
               />
               {canListen && (
                 <button

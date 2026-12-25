@@ -18,14 +18,16 @@ export function speechLang(chatLanguage, appLanguage) {
   return bangla ? 'bn-BD' : 'en-US';
 }
 
-// Starts one recognition; calls onText with the final transcript. Returns a function that stops it.
+// Starts one recognition; calls onText with the transcript so far, each time replacing the last one. Android
+// Chrome sends a growing list of results ("What", "What is", ...), so only the latest, fullest one is used.
+// Returns a function that stops it.
 export function listen({ lang, onText, onEnd, onError }) {
   const recognition = new Recognition();
   recognition.lang = lang;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
   recognition.onresult = (event) => {
-    const text = Array.from(event.results).map(result => result[0].transcript).join(' ').trim();
+    const text = event.results[event.results.length - 1]?.[0]?.transcript.trim();
     if (text) onText(text);
   };
   recognition.onerror = event => onError?.(event.error);
@@ -40,8 +42,8 @@ function voiceFor(lang) {
 }
 
 // Reads text aloud. Returns false when the device has no voice for the language, so the caller can say so
-// instead of reading Bangla with an English voice.
-export function speak(text, lang) {
+// instead of reading Bangla with an English voice. onEnd runs when it finishes or is cut off.
+export function speak(text, lang, onEnd) {
   if (!canSpeak) return false;
   const voice = voiceFor(lang);
   if (!voice) return false;
@@ -49,6 +51,8 @@ export function speak(text, lang) {
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voice;
   utterance.lang = voice.lang;
+  utterance.onend = onEnd ?? null;
+  utterance.onerror = onEnd ?? null;
   window.speechSynthesis.speak(utterance);
   return true;
 }
@@ -58,19 +62,30 @@ const serverMax = 1500;
 let serverVoice = canPlay;
 let player = null;
 let turn = 0;
+let finish = null;
+
+function finished() {
+  const done = finish;
+  finish = null;
+  done?.();
+}
 
 // Reads text aloud: Bangla with the server's voice when it has one, otherwise as speak() does. Resolves to false
 // when nothing can read it. After a 503 the server's voice is not asked again until the page is reloaded.
-export async function speakAloud(text, lang) {
+// onEnd runs once, when the reading ends or stopSpeaking cuts it off.
+export async function speakAloud(text, lang, onEnd) {
   stopSpeaking();
   const mine = turn;
+  finish = onEnd ?? null;
+  // A cancelled reading still fires its end event later; the turn check keeps it from ending the next one.
+  const end = () => { if (mine === turn) finished(); };
   if (lang === 'bn-BD' && serverVoice) {
     try {
       const { data } = await api.post('/assistant/speech', { text: Array.from(text).slice(0, serverMax).join('') }, { responseType: 'blob' });
       if (mine !== turn) return true;
       const url = URL.createObjectURL(data);
       const audio = new window.Audio(url);
-      audio.addEventListener('ended', () => URL.revokeObjectURL(url));
+      audio.addEventListener('ended', () => { URL.revokeObjectURL(url); end(); });
       player = { audio, url };
       await audio.play();
       return true;
@@ -80,7 +95,7 @@ export async function speakAloud(text, lang) {
       stopAudio();
     }
   }
-  return speak(text, lang);
+  return speak(text, lang, end);
 }
 
 function stopAudio() {
@@ -94,4 +109,5 @@ export function stopSpeaking() {
   turn += 1;
   stopAudio();
   if (canSpeak) window.speechSynthesis.cancel();
+  finished();
 }

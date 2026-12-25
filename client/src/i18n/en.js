@@ -810,6 +810,7 @@ const en = {
   'chat.micBlocked': 'The microphone is blocked. Allow it in your browser settings, or type your question.',
   'chat.voiceError': 'Voice input did not work this time. Try again or type your question.',
   'chat.speak': 'Read aloud',
+  'chat.speakStop': 'Stop reading',
   'chat.noVoice': 'This device has no voice for this language. You can still read the answer.',
   'chat.send': 'Send',
   'chat.close': 'Close assistant',
