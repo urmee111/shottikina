@@ -1,23 +1,59 @@
-# সত্যি কিনা · ShottiKina
+<div align="center">
 
-**টাকা দেওয়ার আগে যাচাই, যাত্রার শেষ পর্যন্ত পাশে।** Check the offer. Protect the journey. Keep the evidence.
+<img src="assets/banner.svg" alt="ShottiKina banner: a recruitment message is checked and marked high risk, then a worker's journey moves from the agency check to the flight" width="100%"/>
 
-**[Live app](https://shottikina.vercel.app/)** · [How we measure](https://shottikina.vercel.app/method) · [GenHacks Open submission and demo script](HACKATHON_SUBMISSION.md) · [Deployment runbook](DEPLOYMENT_RUNBOOK.md)
+<a href="https://shottikina.vercel.app/"><img src="https://readme-typing-svg.demolab.com?font=Noto+Sans+Bengali&weight=600&size=22&pause=1300&color=2DD4A7&center=true&vCenter=true&width=760&lines=Paste+a+job+offer.+See+the+warning+signs+in+Bangla.;Check+the+licence+in+the+BMET+registry.;A+clearance+lapses?+The+payment+waits.;Your+family+follows+along%2C+by+your+consent.;Abroad:+log+your+pay%2C+see+what+is+owed." alt="Typing animation: what ShottiKina does"/></a>
+
+<p>
+  <a href="https://shottikina.vercel.app/"><img src="https://img.shields.io/badge/live-shottikina.vercel.app-2dd4a7?style=for-the-badge" alt="Live app"/></a>
+  <a href="https://github.com/urmee111/shottikina/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/urmee111/shottikina/test.yml?branch=main&style=for-the-badge&label=tests" alt="Tests on main"/></a>
+  <img src="https://img.shields.io/badge/Bangla%20first-%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006a4e?style=for-the-badge" alt="Bangla first"/>
+  <img src="https://img.shields.io/badge/helpline-16135-ef476f?style=for-the-badge" alt="Government helpline 16135"/>
+</p>
+<p>
+  <img src="https://img.shields.io/badge/React%2019-Vite-61DAFB?logo=react&logoColor=black" alt="React 19 and Vite"/>
+  <img src="https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind v4"/>
+  <img src="https://img.shields.io/badge/Node%2024-Express%205-339933?logo=nodedotjs&logoColor=white" alt="Node 24 and Express 5"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL on Supabase"/>
+  <img src="https://img.shields.io/badge/Gemini-opt--in-8E75B2?logo=googlegemini&logoColor=white" alt="Gemini, opt-in"/>
+  <img src="https://img.shields.io/badge/Telegram-@ShottiKinaBot-26A5E4?logo=telegram&logoColor=white" alt="Telegram bot"/>
+  <img src="https://img.shields.io/badge/Playwright-axe-2EAD33?logo=playwright&logoColor=white" alt="Playwright and axe"/>
+</p>
+
+**[Try it](#-try-it-in-two-minutes)** · **[What it does](#-what-it-does)** · **[AI or rules?](#-who-decides-the-ai-or-the-rules)** · **[Benchmark](#-how-well-does-the-scam-check-work)** · **[Safety](#-how-workers-data-is-protected)** · **[Run it](#%EF%B8%8F-run-it-yourself)** · **[Sources](#-where-the-facts-come-from)** · **[Submission](HACKATHON_SUBMISSION.md)**
+
+</div>
 
 > Not affiliated with probashishield.com. The API address still carries this project's earlier working name.
 
-## What is this?
+---
 
-ShottiKina helps Bangladeshi migrant workers before they pay and after they leave. A worker often gets a job offer, a receipt and a contract from different people, each with a different fee, country or salary. ShottiKina puts those claims side by side while the worker can still ask questions, hold back a payment or get help.
+## 📊 At a glance
+
+<div align="center">
+
+| 💸 **Tk 462,000** | 🪪 **42 of 49** | 📱 **19 of 24** | 🔒 **91** | ☎️ **16135** |
+|:---:|:---:|:---:|:---:|:---:|
+| average cost of migrating (USD 3,500+, Labour Force Survey 2024), about **ten months of work** to pay back | licences the government cancelled in July 2026 matched in the official registry; the licence check shows **all 42 as cancelled** | unseen Bangla SMS **job scams** marked "High risk", with **0 of 13** honest job messages flagged | API routes, each called as every role in an **authorization test** | the Ministry's helpline, **one tap** from every page |
+
+</div>
+
+---
+
+## 🧩 What is this?
+
+> A worker often gets a **job offer, a receipt and a contract from different people**, each with a different fee, country or salary. ShottiKina puts those claims side by side **while the worker can still ask questions, hold back a payment or get help.**
 
 | Who | What they can do |
 | --- | --- |
-| **Anyone, no account** | Check a recruitment message for scam signs, look up a recruiting licence (RL number) in a daily copy of the BMET RAIMS registry, browse the agency directory. These checks are only counted; the message and the person are not recorded. |
-| **Workers** | Audit documents, compare costs and salaries, track clearances, log wages abroad, report suspicious recruitment, ask an expert, file a complaint. |
-| **Trusted people (nominees)** | Accept a private invitation and see the country and stage progress of one journey, nothing more. |
-| **Reviewers and caseworkers** | Moderate reports, answer questions, manage assigned complaints and give the worker a next step. |
+| 🌐 **Anyone, no account** | Check a recruitment message for scam signs, look up a recruiting licence (RL number) in a daily copy of the BMET RAIMS registry, browse the agency directory. These checks are only counted; the message and the person are not recorded. |
+| 👷 **Workers** | Audit documents, compare costs and salaries, track clearances, log wages abroad, report suspicious recruitment, ask an expert, file a complaint. |
+| 👪 **Trusted people (nominees)** | Accept a private invitation and see the country and stage progress of one journey, nothing more. |
+| 🛡️ **Reviewers and caseworkers** | Moderate reports, answer questions, manage assigned complaints and give the worker a next step. |
 
-## How do I try it in two minutes?
+---
+
+## 🚀 Try it in two minutes
 
 1. Open the **[live app](https://shottikina.vercel.app/)**. The first load can take about a minute while the free server wakes up.
 2. Without signing in, open **Scam check** and paste a job message, for example `Malaysia jete 450000 taka chaitese, RL-9911 agency ki safe?`
@@ -25,13 +61,54 @@ ShottiKina helps Bangladeshi migrant workers before they pay and after they leav
 
 | Demo account | Use it to see |
 | --- | --- |
-| **Rahim** (worker) | The Malaysia document case, the journey, wages owed abroad, the evidence pack and the assistant |
-| **Karim** (second worker) | That one worker cannot open another worker's records (403) |
-| **Fatema** (nominee) | Rahim's shared journey and its alerts, read-only |
+| 👷 **Rahim** (worker) | The Malaysia document case, the journey, wages owed abroad, the evidence pack and the assistant |
+| 👷 **Karim** (second worker) | That one worker cannot open another worker's records (403) |
+| 👪 **Fatema** (nominee) | Rahim's shared journey and its alerts, read-only |
 
-You can also message the Telegram bot **@ShottiKinaBot** in Bangla. The [demo script](HACKATHON_SUBMISSION.md#three-minute-demo-script) gives the full walkthrough.
+You can also message the Telegram bot **[@ShottiKinaBot](https://t.me/ShottiKinaBot)** in Bangla. The [demo script](HACKATHON_SUBMISSION.md#three-minute-demo-script) gives the full walkthrough.
 
-## What does it do, step by step?
+```mermaid
+sequenceDiagram
+    autonumber
+    actor W as 👷 Worker
+    participant S as 📱 ShottiKina
+    participant R as 🪪 BMET RAIMS copy
+    participant G as ✨ Gemini (opt-in)
+    W->>S: Paste the offer (or send it to the Telegram bot)
+    S->>S: Fixed rules + small trained model
+    S->>R: RL number in the message?
+    R-->>S: Licence status, with the copy's date
+    opt Signed in and agreed
+        S->>G: Second opinion (never decides alone)
+    end
+    S-->>W: 🔴 High risk · reasons in Bangla · helpline 16135
+    Note over S: The message is not kept
+```
+
+---
+
+## 🧭 What it does
+
+```mermaid
+flowchart LR
+    A([🔎 Check the offer]) --> B[📄 Audit the papers] --> C[🗺️ Pick a safe pathway] --> J
+    subgraph J[🧳 Protect the journey]
+        direction LR
+        J1[Agency] --> J2[Medical] --> J3[Police] --> J4[Training] --> J5[Immigration] --> J6[Visa] --> J7[✈️ Flight]
+    end
+    J --> D[🌍 After arrival: contract and wages]
+    J -. by consent .-> F[👪 Family follows along]
+    B & D --> E[📮 Complaint with tracking ID]
+    X{⏰ A clearance expires} -. reopens later stages, holds the payment .-> J
+
+    classDef warn fill:#ef476f,stroke:#9f1239,color:#fff
+    classDef ok fill:#2dd4a7,stroke:#047857,color:#000
+    class X warn
+    class A,J7 ok
+```
+
+<details>
+<summary><b>📋 All eleven steps, in detail</b> (click to expand)</summary>
 
 | Step | What the worker does | What ShottiKina does |
 | --- | --- | --- |
@@ -47,14 +124,21 @@ You can also message the Telegram bot **@ShottiKinaBot** in Bangla. The [demo sc
 | 10. Ask an expert | Asks a question and may share a masked summary of the evidence | A volunteer (caseworker account) answers; their name and organisation are shown only with their permission. |
 | 11. Track a complaint | Starts a complaint directly or from an audit, attaches evidence, replies to staff | Keeps a small snapshot of the audit findings, a tracking ID and an activity timeline. Admins assign a caseworker. The summary can be downloaded and sent to any authority. Statuses describe progress inside ShottiKina only. |
 
-## Who decides: the AI or the rules?
+</details>
 
-**The AI reads and explains. Fixed, tested rules decide.**
+---
+
+## 🧠 Who decides: the AI or the rules?
+
+> **The AI reads and explains. Fixed, tested rules decide.**
 
 - Gemini proposes document fields in a fixed format. The worker checks them before they can affect a verdict.
 - The risk model weights invented inputs and shows which factors made up its score. The score shows relative risk and has not been checked against real outcomes.
 - The assistant, "প্রবাসী সহায়ক · Probashi Sahayak", finds the worker's own records and answers in Bangla, Banglish or English from templates for fees, agency status, journey progress and verified contacts, so chat and case records stay in the app.
 - Answers can be read aloud: Bangla with the Azure Speech voice `bn-BD-NabanitaNeural` when the server has a key (phone numbers, emails and ID numbers are masked first and nothing is stored); otherwise, and for English, with the device's own voice. Voice input uses the browser's own speech recognition.
+
+<details>
+<summary><b>🏗️ Architecture</b></summary>
 
 ```mermaid
 flowchart TD
@@ -87,7 +171,11 @@ flowchart TD
 | Database | PostgreSQL (Supabase) for records, evidence and audit events |
 | AI services | Gemini (opt-in: reading documents and screenshots, and a second opinion on scam checks), Azure Speech (optional Bangla voice) |
 
-## How well does the scam check work?
+</details>
+
+---
+
+## 🔬 How well does the scam check work?
 
 We measured it on labelled, **invented** messages and papers. The data, the code and every limit are in [benchmark/](benchmark/README.md). `node benchmark/run.js` recomputes the numbers without a key, and a server test fails if a published number differs. The same data is on Kaggle as a [dataset](https://www.kaggle.com/datasets/nowshinanamikaurmee/shottikina-scam-benchmark), with a [notebook](https://www.kaggle.com/code/nowshinanamikaurmee/shottikina-how-well-does-the-scam-check-work) that recomputes the headline table.
 
@@ -100,7 +188,16 @@ The headline is 80 new messages (40 scams, 40 honest) that Gemini wrote on Decem
 | Gemini alone (not used in the app) | 93% | 98% (87–100%) | 0.95 | 3 of 40 |
 | Rules, trained model and Gemini (signed in, with consent) | 94% | 73% (57–84%) | 0.82 | 2 of 40 |
 
-**What to know about these numbers:**
+```mermaid
+xychart-beta
+    title "Scams caught on final2 (recall %, flagged only at High risk)"
+    x-axis ["Rules (Dec 17)", "Rules + model", "Gemini alone", "Rules + model + Gemini"]
+    y-axis "Recall %" 0 --> 100
+    bar [40, 50, 98, 73]
+```
+
+<details>
+<summary><b>🧾 What to know about these numbers</b></summary>
 
 - **What changed on December 18.** The rules learned the job-scam patterns of Bangladeshi SMS ("daily salary", "work from home", "your CV is selected" with a WhatsApp link) from the training part of a public set of 7,005 Bangla, Banglish and English SMS (MIT licence). A small logistic-regression model, trained in plain Node on the same part, now gives a second opinion; like Gemini it never makes a message high risk on its own. On that set's unseen part, job scams marked "High risk" rose from 3 of 24 to 19 of 24 with 0 of 13 honest job messages flagged, and scams with no warning at all fell from 317 of 561 to 7.
 - **What the trained model alone adds** (same checks, only its sign removed): rules 16 → 20 of 40 on `final2` with no extra false alarm; rules and Gemini 20 → 29 of 40, false alarms 1 → 2; SMS job scams 15 → 19 of 24. Details in [benchmark/](benchmark/README.md#the-trained-model).
@@ -111,8 +208,13 @@ The headline is 80 new messages (40 scams, 40 honest) that Gemini wrote on Decem
 - **Documents:** Gemini read all 225 printed details on 40 drawn papers, and the audit gave exactly the expected warnings in all 20 cases. The papers are tidy, so this is a ceiling, not a forecast for crumpled or handwritten ones.
 - **Outside comparison:** on 17,880 real, mostly US job adverts (EMSCAD) the checks caught only 145 of 866 fraudulent ones and wrongly flagged 1,259 of 17,014 genuine ones. They fit offers made to Bangladeshi migrant workers, not job adverts in general.
 - **Not yet tested:** no real scam message sent to a Bangladeshi worker, and no real document.
+- **Experiment, not in the app yet (issue #29).** A small Bangla language model (`csebuetnlp/banglabert_small`, 14 MB after 8-bit export) was fine-tuned on a Kaggle GPU on the SMS set's training part plus our `dev` and `test` messages, with the epoch chosen on the validation part and `round2`, then measured once on the SMS test part: it caught 558 of 561 scams with 22 of 840 honest SMS flagged (rules and the small model: 171 of 561, 29 of 840). On the 37 job messages it caught 24 of 24 but flagged 3 of 13 honest ones (rules and the small model: 19 of 24, 0 of 13). It was trained on the same collection's style, so real messages will be harder. It would join as a second opinion that never decides alone, after the judging period.
 
-## What has been tested?
+</details>
+
+---
+
+## ✅ What has been tested?
 
 | Check | Latest result (December 15–17, 2026, unless a date is given) |
 | --- | --- |
@@ -127,7 +229,26 @@ The headline is 80 new messages (40 scams, 40 honest) that Gemini wrote on Decem
 
 **Run the full suite yourself:** create a disposable loopback PostgreSQL database called `probashi_shield_test` and set `SAFETY_TEST_DATABASE_URL` before `npm test` (server) or `npm run test:e2e` (client). Tests refuse any other host or database name; with `REQUIRE_DB_TESTS=true` a missing database fails instead of skipping. CI runs the same suites against a `postgres:16` service. The decision tests also cover unavailable Gemini credentials, a mismatched file signature, conflicting document destinations, exact fee boundaries and assistant retrieval failure.
 
-## How do I run it on my computer?
+---
+
+## 🔐 How workers' data is protected
+
+- **The worker controls access.** Sharing uses hashed, single-use codes that expire after two days. PostgreSQL row locks serialize invitations, revocation, case changes, evidence limits and milestone approval. The old nominee field no longer grants access.
+- **Staff see only what they need.** Caseworkers see their assigned cases; administrators moderate reports and assign cases. Reports are limited to five per account per day and one per group per 24 hours. Evidence is served only to signed-in users allowed to see it, with file type and size checks. Workers can remove their files; if corroborating evidence is withdrawn, the report goes back to review and the community indicator is recalculated.
+- **Demo accounts cannot become staff.** Any `@demo.com` account is refused administrator, caseworker and agency roles, and a privileged account using the published demo password cannot sign in. Demo workers and the manual expiry button need a demo API. The old reset utility needs two explicit flags and clears synthetic activity, so use it only on a disposable database.
+- **Isolation is enforced by the API, not the database.** Roles, record ownership, caseworker assignment, nominee consent and agency scope are checked on every request, and every token is re-checked against the current account. The database has **no row-level security**: policies from an earlier draft were removed because the API connects as the table owner, which bypasses them. The API can run as a row-only `probashi_app` role (no schema changes; insert and read only on the append-only audit log). That limits what a compromised API could change, but it does not isolate one worker's rows from another's.
+- **Agency representatives** are confirmed by an administrator, who records how; that is a ShottiKina decision, not a government verification.
+- **Alerts are in-app only.** Journey rollbacks reach the worker and consenting nominees, and the caseworker on each open complaint gets an inbox note for each rollback and recovery. There is no email or SMS delivery. Workers set target dates for open stages; those are separate from clearance validity, which only the stage rules (or an audited administrator override) decide.
+- **Impact so far.** Workers can check inconsistencies before paying, keep their evidence together and see who has access; the demo shows this. The effect on recruitment losses and complaint times has not been measured yet.
+
+**Known gaps before a public launch:** malware scanning, a retention policy for case and audit records, verified email delivery, outside complaint or payment integrations, and a privacy review. Attachments and descriptions should have identifiers removed. The optimizer has no verified feed of which agency serves which corridor. The sweep runs only while the API is awake; `npm run sweep` lets an outside scheduler run it (a paid Render cron job, for example). Rate limits are per instance, except the database-backed report and complaint limits.
+
+---
+
+## 🛠️ Run it yourself
+
+<details>
+<summary><b>💻 On your computer</b></summary>
 
 You need Node.js 24, npm and a disposable PostgreSQL 15+ database (or an isolated Supabase project).
 
@@ -163,7 +284,10 @@ UPDATE probashi_shield.users SET role = 'caseworker'
 WHERE lower(email) = 'caseworker@example.test' AND role = 'worker';
 ```
 
-## How do I deploy it?
+</details>
+
+<details>
+<summary><b>☁️ Deploy it (Supabase, Render, Vercel)</b></summary>
 
 1. **Database.** Back up the target database and try the schema on staging first. With a migration connection in `DATABASE_URL`, run `npm run db:init -- --schema-only` from `server`. It runs the schema and the [safety migration](server/db/safety.sql) in one transaction with an advisory lock, adds tables and updates the role constraint without seeding fixtures. Existing journeys stay private until the worker sends a new invitation. On Supabase keep `probashi_shield` out of the Data API's exposed schemas, use the session pooler or a direct connection, and keep TLS certificate checks on. [Supabase connections](https://supabase.com/docs/guides/database/connecting-to-postgres)
 2. **API on Render.** Root `server`, build `npm ci`, start `npm start`, Node 24, health check `/api/health`. Set `DATABASE_URL`, `JWT_SECRET`, `CLIENT_ORIGINS`, and optionally `GEMINI_API_KEY`, plus `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` (an Azure Speech resource on the Free F0 tier) for Bangla read-aloud. For sign-in by phone number and SMS code set `TEXTBEE_API_KEY` (an Android phone running the textbee app sends the code from its own SIM; the code is kept only in the API's memory for 10 minutes and 5 tries) or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_VERIFY_SID` (a Twilio Verify service); without them only email sign-in is offered. Render supplies `PORT`. Set `TRUST_PROXY_HOPS` only after checking your real proxy chain. The expiry sweep runs in the API process and resumes after restarts. [Render Express setup](https://render.com/docs/deploy-node-express-app)
@@ -172,19 +296,11 @@ WHERE lower(email) = 'caseworker@example.test' AND role = 'worker';
 
 The [live app](https://shottikina.vercel.app/) and its [API health endpoint](https://probashi-shield.onrender.com/api/health) run the current `main`. The production database was migrated and verified on December 10, 2026 ([record](DEPLOYMENT_RUNBOOK.md#production-migration-record--december-10-2026)).
 
-## How are workers' data and safety protected?
+</details>
 
-- **The worker controls access.** Sharing uses hashed, single-use codes that expire after two days. PostgreSQL row locks serialize invitations, revocation, case changes, evidence limits and milestone approval. The old nominee field no longer grants access.
-- **Staff see only what they need.** Caseworkers see their assigned cases; administrators moderate reports and assign cases. Reports are limited to five per account per day and one per group per 24 hours. Evidence is served only to signed-in users allowed to see it, with file type and size checks. Workers can remove their files; if corroborating evidence is withdrawn, the report goes back to review and the community indicator is recalculated.
-- **Demo accounts cannot become staff.** Any `@demo.com` account is refused administrator, caseworker and agency roles, and a privileged account using the published demo password cannot sign in. Demo workers and the manual expiry button need a demo API. The old reset utility needs two explicit flags and clears synthetic activity, so use it only on a disposable database.
-- **Isolation is enforced by the API, not the database.** Roles, record ownership, caseworker assignment, nominee consent and agency scope are checked on every request, and every token is re-checked against the current account. The database has **no row-level security**: policies from an earlier draft were removed because the API connects as the table owner, which bypasses them. The API can run as a row-only `probashi_app` role (no schema changes; insert and read only on the append-only audit log). That limits what a compromised API could change, but it does not isolate one worker's rows from another's.
-- **Agency representatives** are confirmed by an administrator, who records how; that is a ShottiKina decision, not a government verification.
-- **Alerts are in-app only.** Journey rollbacks reach the worker and consenting nominees, and the caseworker on each open complaint gets an inbox note for each rollback and recovery. There is no email or SMS delivery. Workers set target dates for open stages; those are separate from clearance validity, which only the stage rules (or an audited administrator override) decide.
-- **Impact so far.** Workers can check inconsistencies before paying, keep their evidence together and see who has access; the demo shows this. The effect on recruitment losses and complaint times has not been measured yet.
+---
 
-**Known gaps before a public launch:** malware scanning, a retention policy for case and audit records, verified email delivery, outside complaint or payment integrations, and a privacy review. Attachments and descriptions should have identifiers removed. The optimizer has no verified feed of which agency serves which corridor. The sweep runs only while the API is awake; `npm run sweep` lets an outside scheduler run it (a paid Render cron job, for example). Rate limits are per instance, except the database-backed report and complaint limits.
-
-## Where do the facts come from?
+## 📚 Where the facts come from
 
 | Fact | Source and limit |
 | --- | --- |
@@ -199,7 +315,21 @@ The [live app](https://shottikina.vercel.app/) and its [API health endpoint](htt
 
 ShottiKina starts with Bangladesh. Another sending country would need its own official rules, agency checks, language templates, currency and complaint channels; the stage graph and consent model can be reused after that.
 
-## Who built it, and when?
+---
+
+## 👥 Who built it, and when?
+
+```mermaid
+timeline
+    title ShottiKina, 2026
+    Nov 23–27 : Web app, document forensics, risk model
+              : Pathway optimizer, journey rollback, assistant
+    Dec 10 (Dhaka) : Ledger, complaints, caseworkers, consent, payment milestones
+                   : Security audit and fixes, browser tests, CI, production migration
+    Dec 11–26 : Licence registry, ShottiKina rename, Bangla first
+              : Scam benchmark and trained model on Kaggle, Telegram bot
+              : After-arrival tools, ask an expert, Bangla voice
+```
 
 | When | What |
 | --- | --- |
@@ -212,3 +342,9 @@ Credit to the original project author and the open-source dependencies in `clien
 - **OpenAI Codex** assisted with the December follow-up implementation, tests and submission draft (commits `fc76faf` to `caec092`).
 - **GitHub Copilot** drafted further safety changes: target dates, an agency view and RLS policies. They were preserved unreviewed in checkpoint `52bb76a`. The audit found several defects in them, which have since been fixed.
 - **Claude Code** (Anthropic) carried out the independent security audit, the remediation, the browser tests and CI, and the production database migration (merged in PR #6), and later helped build the benchmark and trained model, the Telegram bot, the repeated-fraud warnings, the ask-an-expert queue, the scam-compound check, the "did you pay?" follow-up, shared real messages and the Bangla voice.
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b3d2e,100:2dd4a7&height=110&section=footer&text=%E0%A6%9F%E0%A6%BE%E0%A6%95%E0%A6%BE%20%E0%A6%A6%E0%A7%87%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B0%20%E0%A6%86%E0%A6%97%E0%A7%87%20%E0%A6%AF%E0%A6%BE%E0%A6%9A%E0%A6%BE%E0%A6%87&fontSize=24&fontColor=ffffff&fontAlignY=70" alt="Footer: check before you pay" width="100%"/>
+
+</div>

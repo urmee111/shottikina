@@ -106,7 +106,7 @@ The safest thing a system can say may be that the evidence is incomplete. Two do
 - **Reports and volunteers are new.** No real worker has reported a number yet, and the volunteers in the demo are synthetic caseworker accounts. No organisation has joined.
 - **Payments are simulated.** Alerts appear in the app only; there is no email or SMS.
 - **Row-level security is not provided.** Access control is server-side and covered by tests.
-- **A helper, not a replacement.** ShottiKina supports the worker's own decision and does not replace official verification. The BMET contacts and the helpline are in the [README](README.md#data-sources-and-limits).
+- **A helper, not a replacement.** ShottiKina supports the worker's own decision and does not replace official verification. The BMET contacts and the helpline are in the [README](README.md#-where-the-facts-come-from).
 
 ## Suggested screenshots
 
