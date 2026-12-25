@@ -4,7 +4,7 @@ import api from '@/api';
 import { useI18n } from '@/i18n';
 import { ErrorAlert, Field, Spinner, Tone } from '@/components/shared';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { FileInput } from '@/components/ui/file-input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 
 export function useSafetyData(path, interval = 0, version = '') {
@@ -134,7 +134,7 @@ export function EvidenceBox({ path, files, canUpload, canRemove, reload }) {
       })}</ul>}
       {canUpload && files.length < 3 && <form onSubmit={upload} className="space-y-2">
         <Field id={`evidence-${path}`} label={t('s.addFile')} hint={t('s.fileHint')}>
-          <Input id={`evidence-${path}`} name="file" type="file" accept="image/png,image/jpeg,application/pdf" required />
+          <FileInput id={`evidence-${path}`} name="file" accept="image/png,image/jpeg,application/pdf" required />
         </Field>
         <Button type="submit" size="sm" variant="outline" disabled={busy}>{t('s.addFile')}</Button>
       </form>}

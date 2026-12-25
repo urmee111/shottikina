@@ -481,6 +481,8 @@ const bn = {
   'forensics.workerOnly': 'ডকুমেন্ট আপলোড শুধু কর্মীদের জন্য',
   'forensics.workerOnlyBody': 'ডকুমেন্ট আপলোড ও অডিট করতে রহিমে পরিবর্তন করুন। সিমুলেটর সবার জন্য খোলা।',
 
+  'file.choose': 'ফাইল বাছুন',
+  'file.none': 'কোনো ফাইল বাছা হয়নি',
   'upload.file': 'ফাইল',
   'upload.manual': 'নিজে লিখুন',
   'upload.docType': 'ডকুমেন্টের ধরন',
@@ -678,6 +680,7 @@ const bn = {
   'alerts.empty': 'এখনো কোনো সতর্কবার্তা নেই',
   'alerts.emptyBody': 'যাত্রার অবস্থা বদলালে সতর্কবার্তা আসবে।',
   'alerts.stepExpired': '{step}-এর মেয়াদ শেষ; পরের {count}টি ধাপ পুনরায় খোলা হয়েছে।',
+  'alerts.stepExpiredOnly': '{step}-এর মেয়াদ শেষ।',
   'alerts.frozen': '{steps} পুনরায় যাচাই না হওয়া পর্যন্ত পেমেন্ট স্থগিত।',
   'alerts.unfrozen': 'যাত্রা পুনরুদ্ধার হয়েছে; পেমেন্ট আর স্থগিত নেই।',
   'alerts.nomineeBlocked': 'নমিনিকে জানানো হয়েছে: যাত্রা #{id} আটকে আছে, পেমেন্ট স্থগিত।',

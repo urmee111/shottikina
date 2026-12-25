@@ -13,6 +13,7 @@ import { TextArea } from '@/components/safety';
 import { AgencyStatusBadge, ErrorAlert, Field, PageHeader, Spinner, SwitchRow, Tone } from '@/components/shared';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { FileInput } from '@/components/ui/file-input';
 
 // Synthetic examples, so the check can be tried without a real message.
 const EXAMPLES = {
@@ -286,7 +287,7 @@ function ScreenshotReader({ onText }) {
     <fieldset className="space-y-3 rounded-[14px] border border-foreground/10 p-3">
       <legend className="px-1 text-sm font-medium">{t('scam.shot.title')}</legend>
       <Field id="scam-shot" label={t('scam.shot.file')}>
-        <input id="scam-shot" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm file:mr-3 file:min-h-9 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:text-secondary-foreground"
+        <FileInput id="scam-shot" accept="image/jpeg,image/png,image/webp"
           onChange={event => { setFile(event.target.files?.[0] ?? null); setConsent(false); setError(null); }} />
       </Field>
       <label className="flex items-start gap-2 text-sm">
@@ -341,9 +342,9 @@ export function ScamChecker({ beside }) {
             </Field>
             {fromShot && <p className="text-sm text-muted-foreground" role="status">{t('scam.shot.done')}</p>}
             {/* A fixed grid on phones: wrapping by text width would move the page when the web font arrives. */}
-            <div className="grid grid-cols-2 justify-items-start gap-2 sm:flex" role="group" aria-label={t('scam.examples')}>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label={t('scam.examples')}>
               {Object.keys(EXAMPLES).map(key => (
-                <Button key={key} type="button" size="sm" variant="ghost" onClick={() => { setText(EXAMPLES[key]); setResult(null); }}>{t(`scam.example.${key}`)}</Button>
+                <Button key={key} type="button" size="sm" variant="outline" className="max-sm:w-full" onClick={() => { setText(EXAMPLES[key]); setResult(null); }}>{t(`scam.example.${key}`)}</Button>
               ))}
             </div>
             {user && (
