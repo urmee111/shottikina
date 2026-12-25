@@ -103,7 +103,10 @@ export default function AppNavbar() {
         </div>
       </div>
       {/* On phones a visitor has these same links in the tab bar. */}
-      <nav className={cn('flex gap-5 overflow-x-auto border-t border-white/10 px-4 sm:px-8 min-[1400px]:hidden [&_a]:h-11', !user && 'max-sm:hidden')} aria-label={t('nav.main')}><NavItems role={user?.role} /></nav>
+      <div className={cn('border-t border-white/10 min-[1400px]:hidden', !user && 'max-sm:hidden')}>
+        {/* Same container as the logo and the page, so the links line up with them. */}
+        <nav className="mx-auto flex max-w-[1320px] gap-5 overflow-x-auto px-4 sm:px-8 lg:px-12 [&_a]:h-11" aria-label={t('nav.main')}><NavItems role={user?.role} /></nav>
+      </div>
     </header>
   );
 }

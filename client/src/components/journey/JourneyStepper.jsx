@@ -54,7 +54,7 @@ function DueDateField({ step, busyStep, onDueDate, compact }) {
       <input
         type="date" key={current} defaultValue={current} disabled={busyStep !== null}
         onBlur={commit} onKeyDown={event => event.key === 'Enter' && event.currentTarget.blur()}
-        className="h-9 rounded-[7px] border border-foreground/20 bg-card px-2 text-[12px] text-foreground disabled:opacity-50"
+        className={cn('h-9 rounded-[7px] border border-foreground/20 bg-card text-foreground disabled:opacity-50', compact ? 'w-full min-w-0 max-w-36 px-1 text-[11px]' : 'px-2 text-[12px]')}
       />
     </label>
   );

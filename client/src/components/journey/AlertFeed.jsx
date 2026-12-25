@@ -23,8 +23,11 @@ function describe(alert, t, lang) {
   const details = alert.details ?? {};
   const english = details.message || details.reason || null;
   switch (alert.action) {
-    case 'STEP_EXPIRED_ROLLBACK':
-      return t('alerts.stepExpired', { step: stepLabel(details.stepName, t), count: details.reopenedSteps?.length ?? 0 });
+    case 'STEP_EXPIRED_ROLLBACK': {
+      // An expiry with nothing after it to reopen says only that it expired, not "0 steps reopened".
+      const count = details.reopenedSteps?.length ?? 0;
+      return t(count ? 'alerts.stepExpired' : 'alerts.stepExpiredOnly', { step: stepLabel(details.stepName, t), count });
+    }
     case 'STEP_FAILED_ROLLBACK':
       return t('alerts.failedRollback', { count: details.reopenedSteps?.length ?? 0 });
     case 'PAYMENT_FROZEN': {

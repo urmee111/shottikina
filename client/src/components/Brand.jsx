@@ -11,8 +11,8 @@ export function BrandMark({ className, check = true, fill = '#B9841C', ink = '#0
   );
 }
 
-// `size="lg"` is the login-page lockup: 1.5x the nav size with a slight slant,
-// capped by screen width so it always fits on small phones.
+// `size="lg"` is the login-page lockup: 1.5x the nav size, capped by screen width so it always fits on small
+// phones. Both sizes read the same way as the header: সত্যি কিনা, then ShottiKina.
 export default function Brand({ className, subtitle = true, tone = 'dark', size = 'md' }) {
   const large = size === 'lg';
   return (
@@ -22,15 +22,15 @@ export default function Brand({ className, subtitle = true, tone = 'dark', size 
         <span
           className={cn(
             'block font-heading font-bold',
-            large ? 'origin-bottom-left -skew-x-8 text-[min(calc(clamp(17px,1.6vw,20px)*1.5),8.4vw)] leading-[1.05] tracking-[-0.01em]' : 'text-[17px] sm:text-[19px]',
+            large ? 'text-[min(calc(clamp(17px,1.6vw,20px)*1.5),8.4vw)] leading-[1.05] tracking-[-0.01em]' : 'text-[17px] sm:text-[19px]',
             tone === 'dark' ? 'text-[#EDEFE4]' : 'text-foreground',
           )}
         >
-          {large ? 'SHOTTI KINA' : 'সত্যি কিনা'}
+          সত্যি কিনা
         </span>
         {subtitle && (
           <span className={cn('mt-0.5 block', large ? 'mt-1 text-[13.5px]' : 'text-[11px]', tone === 'dark' ? 'text-[#9FB3A7]' : 'text-muted-foreground')}>
-            {large ? 'সত্যি কিনা' : 'ShottiKina'}
+            ShottiKina
           </span>
         )}
       </span>

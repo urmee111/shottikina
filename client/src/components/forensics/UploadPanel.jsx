@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n';
 import { Field, Spinner } from '@/components/shared';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { FileInput } from '@/components/ui/file-input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import DocumentFields from './DocumentFields';
@@ -57,7 +57,11 @@ export default function UploadPanel({ onUploaded }) {
       setFile(null);
       setExternalConsent(false);
       setFields(EMPTY_FIELDS);
-      if (fileInput.current) fileInput.current.value = '';
+      // A change event lets the picker clear the file name it shows.
+      if (fileInput.current) {
+        fileInput.current.value = '';
+        fileInput.current.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       onUploaded();
     } catch (failure) {
       const error = apiError(failure);
@@ -95,8 +99,8 @@ export default function UploadPanel({ onUploaded }) {
 
       {promise ? <PromiseFields fields={fields} onChange={setFields} /> : mode === 'file' ? (
         <><Field id="doc-file" label={t('upload.fileLabel')} hint={t('upload.fileHint')}>
-          <Input
-            id="doc-file" ref={fileInput} type="file"
+          <FileInput
+            id="doc-file" ref={fileInput}
             accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"
             onChange={event => { setFile(event.target.files?.[0] ?? null); setExternalConsent(false); }}
           />

@@ -481,6 +481,8 @@ const en = {
   'forensics.workerOnly': 'Document uploads are for workers',
   'forensics.workerOnlyBody': 'Switch to Rahim to upload and audit documents. The simulator works for every role.',
 
+  'file.choose': 'Choose file',
+  'file.none': 'No file chosen',
   'upload.file': 'File',
   'upload.manual': 'Manual',
   'upload.docType': 'Document type',
@@ -678,6 +680,7 @@ const en = {
   'alerts.empty': 'No alerts yet',
   'alerts.emptyBody': 'Alerts appear when the journey changes state.',
   'alerts.stepExpired': '{step} expired; {count} later step(s) reopened.',
+  'alerts.stepExpiredOnly': '{step} expired.',
   'alerts.frozen': 'Payments are frozen until {steps} is revalidated.',
   'alerts.unfrozen': 'Journey recovered; payments are no longer frozen.',
   'alerts.nomineeBlocked': 'Nominee notified: journey #{id} is blocked and payments are frozen.',
