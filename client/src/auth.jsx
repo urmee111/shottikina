@@ -68,8 +68,8 @@ export function AuthProvider({ children }) {
       .catch(() => {});
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    const { data } = await api.post('/auth/login', { email, password });
+  // Stores a session the server returned (email or phone sign-in) and opens the person's landing page.
+  const acceptSession = useCallback((data) => {
     clearLegacySession();
     sessionStorage.setItem(TOKEN_KEY, data.token);
     sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
@@ -79,6 +79,11 @@ export function AuthProvider({ children }) {
     });
     return data.user;
   }, [navigate, location]);
+
+  const login = useCallback(async (email, password) => {
+    const { data } = await api.post('/auth/login', { email, password });
+    return acceptSession(data);
+  }, [acceptSession]);
 
   const register = useCallback(async ({ name, email, password }) => {
     await api.post('/auth/register', { name, email, password });
@@ -95,8 +100,8 @@ export function AuthProvider({ children }) {
     }
   }, [login]);
 
-  const value = useMemo(() => ({ user, login, logout, register, switchTo, switching }),
-    [user, login, logout, register, switchTo, switching]);
+  const value = useMemo(() => ({ user, login, acceptSession, logout, register, switchTo, switching }),
+    [user, login, acceptSession, logout, register, switchTo, switching]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
