@@ -69,7 +69,7 @@ React, Vite and Tailwind provide a mobile-first web app in Bangla and English, w
 - A clearance lapse reopens the right stages and blocks the right payment, even when the worker is offline.
 - The same checks work where workers are: on the website and in a Telegram chat.
 - Measured, with the weak numbers shown. On 80 invented messages written after we froze the checks, the rules with a small trained model called 20 of 40 scams "High risk" (recall 50%, 95% interval 35–65%) and wrongly flagged 1 of 40 honest ones (precision 95%). With Gemini added, recall was 73% and precision 94%. On the unseen part of a public set of Bangladeshi SMS, job scams caught rose from 3 of 24 to 19 of 24 with no false alarm. "Be careful" used to appear on 28 of 40 honest messages; after a change chosen on other data it appears on 7, at the cost of 3 more scams with no warning. Every number can be recomputed from the repository or the Kaggle notebook.
-- Tested end to end: server tests on PostgreSQL, an authorization matrix of all 87 API routes against every role, a browser test of the full 14-step demo on desktop in English and on mobile in Bangla, automated accessibility checks, and CI on every push.
+- Tested end to end: server tests on PostgreSQL, an authorization matrix of all 91 API routes against every role, a browser test of the full 14-step demo on desktop in English and on mobile in Bangla, automated accessibility checks, and CI on every push.
 - The production database was migrated with backups, a staging rehearsal and a dry run, and no existing record changed.
 
 ## What we learned

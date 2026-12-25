@@ -413,6 +413,10 @@ CREATE TABLE IF NOT EXISTS probashi_shield.shared_messages (
 );
 CREATE INDEX IF NOT EXISTS ix_shared_messages_unlabelled ON probashi_shield.shared_messages (id) WHERE label IS NULL;
 
+-- Sign-in by phone number and SMS code (services/otp.js). One account per number, stored as +880 E.164.
+ALTER TABLE probashi_shield.users ADD COLUMN IF NOT EXISTS phone VARCHAR(16);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_users_phone ON probashi_shield.users (phone) WHERE phone IS NOT NULL;
+
 -- Least-privilege application role. When an operator has created a login role named probashi_app, every
 -- migration keeps its grants in step: rows only (no DDL, no TRUNCATE), and insert and read only on the
 -- audit log. Migrations themselves keep running as the schema owner. Nothing happens if the role is absent.

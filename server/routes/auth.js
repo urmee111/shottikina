@@ -6,6 +6,7 @@ const { pool } = require('../db/pool');
 const { authenticate, tokenIssuer, demoAccountAllowed, privilegedRoles } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/rateLimit');
 const { logAudit } = require('../services/auditLogger');
+const otp = require('../services/otp');
 
 // Published in the README and on the login page for the synthetic worker and nominee demo accounts.
 const publishedDemoPassword = 'Password123!';
@@ -41,7 +42,8 @@ router.post('/register', rateLimit({ limit: 12, windowMs: registrationWindowMs }
   if (!displayName || Array.from(displayName).length > 150 || /[\u0000-\u001f\u007f]/.test(displayName)) {
     return res.status(400).json({ error: 'Name must contain 1 to 150 characters.' });
   }
-  if (!email || email.endsWith('@demo.com')) {
+  // @phone.invalid is reserved for phone accounts: taking one here would block that number from signing up.
+  if (!email || email.endsWith('@demo.com') || email.endsWith('@phone.invalid')) {
     return res.status(400).json({ error: 'A valid email is required.' });
   }
   if (!validPassword(password) || Array.from(password).length < 8) {
@@ -136,6 +138,11 @@ router.post('/login', rateLimit({ limit: 40, windowMs: failureWindowMs }), async
     });
   }
 
+  return res.json(session(account));
+});
+
+// The one-hour session token every sign-in method returns.
+function session(account) {
   const { id, name, role } = account;
   const user = { id, name, email: account.email, role };
   const token = jwt.sign({ id, email: user.email, role, sv: account.session_version ?? 0 }, process.env.JWT_SECRET, {
@@ -144,7 +151,101 @@ router.post('/login', rateLimit({ limit: 40, windowMs: failureWindowMs }), async
     issuer: tokenIssuer,
     jwtid: randomUUID(),
   });
-  return res.json({ token, user });
+  return { token, user };
+}
+
+// Phone sign-in (services/otp.js). The number is proven by an SMS code that Twilio checks. A known number signs in;
+// a new one gets a short ticket to choose a name, so the code is not spent twice. Only worker accounts are made, and
+// staff roles are never given to a phone account, so a stolen SIM cannot reach staff data.
+const otpWindowMs = 15 * 60 * 1000;
+const phoneKey = req => `phone:${otp.normalizePhone(req.body?.phone) ?? 'invalid'}`;
+const signupAudience = 'phone-signup';
+
+function phoneInput(req, res) {
+  const cfg = otp.config();
+  if (!cfg) {
+    res.status(503).json({ error: 'Phone sign-in is not set up on this server.', code: 'otpUnavailable' });
+    return null;
+  }
+  const phone = otp.normalizePhone(req.body?.phone);
+  if (!phone) {
+    res.status(400).json({ error: 'Enter a Bangladeshi mobile number, for example 01712345678.', code: 'phoneInvalid' });
+    return null;
+  }
+  return { cfg, phone };
+}
+
+router.get('/phone', (_req, res) => res.json({ enabled: Boolean(otp.config()) }));
+
+// Each SMS costs money, so codes are limited per number, per address and across the whole service.
+router.post('/phone/start', rateLimit({ limit: 3, windowMs: otpWindowMs, key: phoneKey }), rateLimit({ limit: 10, windowMs: otpWindowMs }),
+  rateLimit({ limit: 200, windowMs: 60 * 60 * 1000, key: () => 'otp-all' }), async (req, res) => {
+  const input = phoneInput(req, res);
+  if (!input) return undefined;
+  try {
+    await otp.send(input.phone, input.cfg);
+  } catch {
+    return res.status(502).json({ error: 'The code could not be sent. Check the number and try again later.', code: 'otpSendFailed' });
+  }
+  return res.status(202).json({ sent: true });
+});
+
+// Twilio allows only a few checks per code, and these limits stop guessing across fresh codes.
+router.post('/phone/verify', rateLimit({ limit: 10, windowMs: otpWindowMs, key: phoneKey }), rateLimit({ limit: 30, windowMs: otpWindowMs }), async (req, res) => {
+  const input = phoneInput(req, res);
+  if (!input) return undefined;
+  const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
+  if (!/^\d{4,10}$/.test(code)) return res.status(400).json({ error: 'Enter the code from the SMS.', code: 'otpWrong' });
+  let approved;
+  try {
+    approved = await otp.check(input.phone, code, input.cfg);
+  } catch {
+    return res.status(502).json({ error: 'The code could not be checked. Try again later.', code: 'otpSendFailed' });
+  }
+  if (!approved) return res.status(401).json({ error: 'That code is wrong or has expired.', code: 'otpWrong' });
+
+  const { rows } = await pool.query(
+    'SELECT id, name, email, role, session_version FROM probashi_shield.users WHERE phone = $1 LIMIT 1', [input.phone]);
+  const account = rows[0];
+  if (account) {
+    if (account.role !== 'worker' && account.role !== 'nominee') {
+      return res.status(403).json({ error: 'Staff accounts sign in with email and password.', code: 'phoneStaff' });
+    }
+    return res.json(session(account));
+  }
+  const ticket = jwt.sign({ phone: input.phone }, process.env.JWT_SECRET, {
+    algorithm: 'HS256', expiresIn: '15m', issuer: tokenIssuer, audience: signupAudience,
+  });
+  return res.json({ needsName: true, ticket });
+});
+
+router.post('/phone/register', rateLimit({ limit: 12, windowMs: registrationWindowMs }),
+  rateLimit({ limit: 300, windowMs: registrationWindowMs, key: () => 'all' }), async (req, res) => {
+  let phone;
+  try {
+    ({ phone } = jwt.verify(String(req.body?.ticket ?? ''), process.env.JWT_SECRET, {
+      algorithms: ['HS256'], issuer: tokenIssuer, audience: signupAudience,
+    }));
+  } catch {
+    return res.status(400).json({ error: 'Verify the number again.', code: 'otpWrong' });
+  }
+  if (!otp.normalizePhone(phone)) return res.status(400).json({ error: 'Verify the number again.', code: 'otpWrong' });
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  if (!name || Array.from(name).length > 150) return res.status(400).json({ error: 'Name must contain 1 to 150 characters.' });
+
+  // No password: the account is reached only by an SMS code. The stored hash is of a random value nobody knows.
+  const passwordHash = await bcrypt.hash(randomUUID() + randomUUID(), passwordHashRounds);
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO probashi_shield.users (name, email, password_hash, role, phone) VALUES ($1, $2, $3, 'worker', $4)
+       RETURNING id, name, email, role, session_version`,
+      [name, otp.phoneEmail(phone), passwordHash, phone],
+    );
+    return res.status(201).json(session(rows[0]));
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'This number already has an account. Sign in with it.', code: 'phoneTaken' });
+    throw error;
+  }
 });
 
 router.get('/me', authenticate, async (req, res) => {

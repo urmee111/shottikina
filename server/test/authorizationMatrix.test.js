@@ -45,7 +45,10 @@ const cases = [...workers, 'caseworker', 'admin'];
 
 // [mount, { 'METHOD /path': who may pass }]. Anyone else signed in gets 403, anyone not signed in 401.
 const matrix = {
-  auth: ['/api/auth', { 'POST /register': PUBLIC, 'POST /login': PUBLIC, 'GET /me': signedIn, 'POST /logout': signedIn }],
+  auth: ['/api/auth', {
+    'POST /register': PUBLIC, 'POST /login': PUBLIC, 'GET /me': signedIn, 'POST /logout': signedIn,
+    'GET /phone': PUBLIC, 'POST /phone/start': PUBLIC, 'POST /phone/verify': PUBLIC, 'POST /phone/register': PUBLIC,
+  }],
   scam: ['/api/scam', {
     'POST /check': PUBLIC, 'POST /screenshot': signedIn, 'POST /report': workers,
     'POST /followups': workers, 'GET /followups': workers, 'GET /followups/totals': PUBLIC, 'PUT /followups/:id': workers,

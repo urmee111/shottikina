@@ -1,7 +1,7 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Banknote, Lock, Mail, MessageCircle, Route, UserRound } from 'lucide-react';
-import { DEMO_ACCOUNTS, apiError } from '@/api';
+import { Banknote, KeyRound, Lock, Mail, MessageCircle, Phone, Route, UserRound } from 'lucide-react';
+import api, { DEMO_ACCOUNTS, apiError } from '@/api';
 import { useAuth } from '@/auth';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
@@ -128,6 +128,90 @@ function IconField({ id, label, icon: Icon, hint, ...input }) {
   );
 }
 
+// Sign-in by phone number and SMS code: number, then code, then (for a new number) a name. Shown only when the
+// server has an SMS service set up. Server messages are replaced by translated ones by their code.
+function PhoneSignIn() {
+  const { acceptSession } = useAuth();
+  const { t } = useI18n();
+  const [step, setStep] = useState('number');
+  const [form, setForm] = useState({ phone: '', code: '', name: '' });
+  const [ticket, setTicket] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const update = field => event => setForm(current => ({ ...current, [field]: event.target.value }));
+
+  async function run(action) {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+    } catch (failure) {
+      const problem = apiError(failure);
+      const key = problem.status === 429 ? 'phone.err.tooMany' : problem.data?.code ? `phone.err.${problem.data.code}` : null;
+      setError({ ...problem, message: key ? t(key, {}, problem.message) : problem.message });
+    }
+    setBusy(false);
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (step === 'number') {
+      return run(async () => {
+        await api.post('/auth/phone/start', { phone: form.phone });
+        setStep('code');
+      });
+    }
+    if (step === 'code') {
+      return run(async () => {
+        const { data } = await api.post('/auth/phone/verify', { phone: form.phone, code: form.code });
+        if (data.token) acceptSession(data);
+        else { setTicket(data.ticket); setStep('name'); }
+      });
+    }
+    return run(async () => {
+      const { data } = await api.post('/auth/phone/register', { ticket, name: form.name });
+      acceptSession(data);
+    });
+  }
+
+  function restart() {
+    setStep('number');
+    setForm(current => ({ ...current, code: '' }));
+    setError(null);
+  }
+
+  const button = { number: 'phone.send', code: 'phone.verify', name: 'phone.create' }[step];
+  return (
+    <>
+      <ErrorAlert error={error} />
+      <form onSubmit={submit} className="space-y-3">
+        {step === 'number' && (
+          <IconField id="phone" label={t('phone.number')} icon={Phone} type="tel" inputMode="tel" required autoComplete="tel"
+            placeholder="01712345678" hint={t('phone.numberHint')} value={form.phone} onChange={update('phone')} />
+        )}
+        {step === 'code' && <>
+          <p className="text-sm" role="status">{t('phone.sent', { phone: form.phone })}</p>
+          <IconField id="otp" label={t('phone.code')} icon={KeyRound} inputMode="numeric" required autoComplete="one-time-code"
+            pattern="[0-9]*" maxLength={10} value={form.code} onChange={update('code')} />
+        </>}
+        {step === 'name' && <>
+          <p className="text-sm" role="status">{t('phone.newAccount')}</p>
+          <IconField id="phone-name" label={t('login.name')} icon={UserRound} required maxLength={150} autoComplete="name"
+            value={form.name} onChange={update('name')} />
+        </>}
+        <Button type="submit" className="ps-login-shine mt-2 h-12 w-full rounded-[11px] text-[15px] font-semibold" disabled={busy}>
+          {busy && <Spinner />}{t(button)}
+        </Button>
+        {step !== 'number' && (
+          <button type="button" onClick={restart} className="inline-flex min-h-11 w-full items-center justify-center text-sm text-primary underline underline-offset-4">
+            {t('phone.change')}
+          </button>
+        )}
+      </form>
+    </>
+  );
+}
+
 export default function LoginPage() {
   const { login, register, switchTo, switching } = useAuth();
   const { t } = useI18n();
@@ -135,7 +219,14 @@ export default function LoginPage() {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [phoneEnabled, setPhoneEnabled] = useState(false);
   const update = field => event => setForm(current => ({ ...current, [field]: event.target.value }));
+
+  // The phone tab appears only when the server can send SMS codes.
+  useEffect(() => {
+    api.get('/auth/phone').then(({ data }) => setPhoneEnabled(Boolean(data?.enabled))).catch(() => {});
+  }, []);
+  const modes = phoneEnabled ? ['phone', 'login', 'register'] : ['login', 'register'];
 
   async function submit(event) {
     event.preventDefault();
@@ -183,22 +274,22 @@ export default function LoginPage() {
             className="ps-login-rise mx-auto w-full max-w-[460px] rounded-[20px] border border-border bg-card p-[clamp(20px,2.6vw,30px)] shadow-[0_20px_50px_-28px_rgb(16_36_28/0.35)] min-[861px]:max-w-none"
             style={{ animationDelay: '0.15s' }}
           >
-            <h2 className="text-[clamp(22px,2vw,26px)] font-bold">{mode === 'login' ? t('login.back') : t('login.createTitle')}</h2>
-            <p className="mt-1.5 mb-[18px] text-sm text-muted-foreground">{mode === 'login' ? t('login.continue') : t('login.tagline')}</p>
+            <h2 className="text-[clamp(22px,2vw,26px)] font-bold">{mode === 'register' ? t('login.createTitle') : t('login.back')}</h2>
+            <p className="mt-1.5 mb-[18px] text-sm text-muted-foreground">{mode === 'register' ? t('login.tagline') : t('login.continue')}</p>
 
-            <div role="tablist" aria-label={t('login.signIn')} className="mb-4 grid grid-cols-2 rounded-xl bg-foreground/6 p-1">
-              {['login', 'register'].map(value => (
+            <div role="tablist" aria-label={t('login.signIn')} className={cn('mb-4 grid rounded-xl bg-foreground/6 p-1', modes.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+              {modes.map(value => (
                 <button
                   key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => switchMode(value)}
                   className={cn('h-10 rounded-[9px] text-sm font-semibold transition-colors',
                     mode === value ? 'bg-card text-foreground shadow-[0_1px_2px_rgb(16_36_28/0.12)]' : 'text-muted-foreground hover:text-foreground')}
                 >
-                  {value === 'login' ? t('login.signIn') : t('login.register')}
+                  {t({ phone: 'phone.tab', login: 'login.signIn', register: 'login.register' }[value])}
                 </button>
               ))}
             </div>
 
-            <ErrorAlert error={error} />
+            {mode === 'phone' ? <PhoneSignIn /> : <><ErrorAlert error={error} />
             <form onSubmit={submit} className="space-y-3">
               {mode === 'register' && (
                 <IconField id="name" label={t('login.name')} icon={UserRound} required maxLength={150} value={form.name} onChange={update('name')} autoComplete="name" />
@@ -212,7 +303,7 @@ export default function LoginPage() {
               <Button type="submit" className="ps-login-shine mt-2 h-12 w-full rounded-[11px] text-[15px] font-semibold" disabled={busy}>
                 {busy && <Spinner />}{mode === 'login' ? t('login.signIn') : t('login.create')}
               </Button>
-            </form>
+            </form></>}
             <p className="mt-3 text-center text-sm"><Link to="/" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{t('login.browse')}</Link></p>
 
             {!!DEMO_ACCOUNTS.length && <><div className="mt-5 mb-3 flex items-center gap-3 text-[12.5px] text-muted-foreground">
