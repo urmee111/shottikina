@@ -49,6 +49,48 @@ test('send and check call Twilio Verify with basic auth and a form body', async 
   await assert.rejects(otp.check('+8801712345678', '1', cfg, async () => { throw new Error('network'); }), { code: 'OTP_UNAVAILABLE' });
 });
 
+test('textbee is chosen when its key is set, and a device id must look like one', () => {
+  assert.deepEqual(otp.config({ TEXTBEE_API_KEY: ' key ' }), { provider: 'textbee', apiKey: 'key', deviceId: null });
+  assert.equal(otp.config({ ...process.env, TEXTBEE_API_KEY: 'key' }).provider, 'textbee', 'textbee wins over Twilio');
+  assert.equal(otp.config({ TEXTBEE_API_KEY: 'key', TEXTBEE_DEVICE_ID: '../x' }), null);
+  assert.equal(otp.config({ TEXTBEE_API_KEY: 'key', TEXTBEE_DEVICE_ID: '66b1f2c3a4d5' }).deviceId, '66b1f2c3a4d5');
+});
+
+test('with textbee the server makes a 6-digit code, sends it once, and accepts it once, for 10 minutes and 5 tries', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const cfg = otp.config({ TEXTBEE_API_KEY: 'secret', TEXTBEE_DEVICE_ID: 'phone1' });
+  const sent = [];
+  const fake = async (url, options) => {
+    sent.push({ url, options, body: JSON.parse(options.body) });
+    return { ok: true, status: 200 };
+  };
+  const codeOf = request => request.body.message.match(/\d{6}/)[0];
+
+  await otp.send('+8801712345678', cfg, fake);
+  assert.equal(sent[0].url, 'https://api.textbee.dev/api/v1/gateway/send-sms');
+  assert.equal(sent[0].options.headers['x-api-key'], 'secret');
+  assert.deepEqual(sent[0].body.recipients, ['+8801712345678']);
+  assert.equal(sent[0].body.deviceId, 'phone1');
+  const code = codeOf(sent[0]);
+  assert.equal(await otp.check('+8801712345678', code === '000000' ? '111111' : '000000', cfg), false);
+  assert.equal(await otp.check('+8801799999999', code, cfg), false, 'only for the number it was sent to');
+  assert.equal(await otp.check('+8801712345678', code, cfg), true);
+  assert.equal(await otp.check('+8801712345678', code, cfg), false, 'used once');
+
+  await otp.send('+8801712345678', cfg, fake);
+  const second = codeOf(sent[1]);
+  t.mock.timers.tick(10 * 60 * 1000);
+  assert.equal(await otp.check('+8801712345678', second, cfg), false, 'expired');
+
+  await otp.send('+8801712345678', cfg, fake);
+  const third = codeOf(sent[2]);
+  const wrong = third === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 5; i += 1) assert.equal(await otp.check('+8801712345678', wrong, cfg), false);
+  assert.equal(await otp.check('+8801712345678', third, cfg), false, 'locked after 5 wrong tries');
+
+  await assert.rejects(otp.send('+8801712345678', cfg, async () => ({ ok: false, status: 429 })), { code: 'OTP_UNAVAILABLE', status: 429 });
+});
+
 // The fake database knows one worker and one administrator by phone, and records what is inserted.
 const known = {
   '+8801811111111': { id: 7, name: 'Phone Worker', email: '8801811111111@phone.invalid', role: 'worker', session_version: 0 },

@@ -71,7 +71,7 @@ const TERMS = {
         'Messages you check and licence numbers you look up are not saved. We only count how many checks are made.',
       ]],
       ['With an account, we keep', [
-        'Your name, and the email and password or the mobile number you sign in with. The password is stored in a scrambled form that cannot be read back. A sign-in code by SMS is sent and checked by Twilio; we never store it.',
+        'Your name, and the email and password or the mobile number you sign in with. The password is stored in a scrambled form that cannot be read back. A sign-in code sent by SMS is kept only in the server memory for 10 minutes, never in the database.',
         'What you add: documents and their details, evidence files, wages, complaints and questions.',
         'A record of important actions (for example, who opened or changed a case), to keep accounts safe and to investigate misuse.',
       ]],
@@ -84,7 +84,7 @@ const TERMS = {
         'Google Gemini reads a document or screenshot only after you agree to it.',
         'Microsoft Azure reads Bangla answers aloud when you press the speaker. Phone numbers, emails and ID numbers are hidden first, and nothing is saved.',
         'Messages sent to our Telegram bot are checked and not kept.',
-        'SMS sign-in codes are sent by Twilio. The app runs on Vercel, Render and Supabase.',
+        'Sign-in codes are sent by SMS through textbee (from a phone run by the project) or Twilio. The app runs on Vercel, Render and Supabase.',
       ]],
       ['Your control', [
         'You can remove your files and stop sharing at any time.',
@@ -108,7 +108,7 @@ const TERMS = {
         'আপনি যে মেসেজ যাচাই করেন বা যে লাইসেন্স নম্বর খোঁজেন, তা রাখা হয় না। শুধু কতবার যাচাই হলো, সেই সংখ্যা গোনা হয়।',
       ]],
       ['অ্যাকাউন্ট থাকলে আমরা রাখি', [
-        'আপনার নাম, আর যে ইমেইল-পাসওয়ার্ড বা মোবাইল নম্বর দিয়ে সাইন ইন করেন। পাসওয়ার্ড এমনভাবে রাখা হয় যে কেউ তা আবার পড়তে পারে না। সাইন ইনের SMS কোড Twilio পাঠায় ও যাচাই করে; আমরা তা রাখি না।',
+        'আপনার নাম, আর যে ইমেইল-পাসওয়ার্ড বা মোবাইল নম্বর দিয়ে সাইন ইন করেন। পাসওয়ার্ড এমনভাবে রাখা হয় যে কেউ তা আবার পড়তে পারে না। সাইন ইনের SMS কোড শুধু ১০ মিনিট সার্ভারের মেমোরিতে থাকে, ডেটাবেসে কখনো রাখা হয় না।',
         'আপনি যা যোগ করেন: কাগজ ও তার তথ্য, প্রমাণের ফাইল, বেতনের হিসাব, অভিযোগ আর প্রশ্ন।',
         'গুরুত্বপূর্ণ কাজের রেকর্ড (যেমন কে একটি অভিযোগ খুলল বা বদলাল), অ্যাকাউন্ট নিরাপদ রাখতে আর অপব্যবহার খুঁজে বের করতে।',
       ]],
@@ -121,7 +121,7 @@ const TERMS = {
         'Google Gemini কোনো কাগজ বা স্ক্রিনশট পড়ে শুধু আপনি রাজি হলে।',
         'স্পিকার চাপলে Microsoft Azure বাংলা উত্তর পড়ে শোনায়। আগে ফোন নম্বর, ইমেইল আর আইডি নম্বর লুকানো হয়, আর কিছুই রাখা হয় না।',
         'আমাদের Telegram বটে পাঠানো মেসেজ যাচাই করা হয়, রাখা হয় না।',
-        'সাইন ইনের SMS কোড পাঠায় Twilio। অ্যাপটি Vercel, Render আর Supabase-এ চলে।',
+        'সাইন ইনের কোড SMS-এ পাঠানো হয় textbee (প্রকল্পের একটি ফোন থেকে) বা Twilio দিয়ে। অ্যাপটি Vercel, Render আর Supabase-এ চলে।',
       ]],
       ['আপনার নিয়ন্ত্রণ', [
         'আপনি যেকোনো সময় নিজের ফাইল মুছতে আর শেয়ার বন্ধ করতে পারেন।',
