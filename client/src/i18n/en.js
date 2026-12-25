@@ -11,6 +11,8 @@ const en = {
   'common.close': 'Close',
   'common.none': 'None',
   'common.notAssessed': 'Not assessed',
+  'footer.about': 'About us',
+  'footer.terms': 'Terms and privacy',
   'footer.text': 'Not a government body. We never declare a paper finally genuine or fake. Fee limits and "Demo" agencies are sample data. · Helpline 16135',
   'skip': 'Skip to content',
   'wake.title': 'Starting the server…',

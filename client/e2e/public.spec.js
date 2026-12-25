@@ -122,3 +122,17 @@ test('the guide names its official sources and its safety card opens offline', a
   await visitor.getByRole('alert').getByRole('button', { name: t('wake.retry') }).click();
   await expect(visitor.locator('#email')).toBeVisible();
 });
+
+// About and Terms are linked from every page's footer and open without an account.
+test('the footer leads to About us and to Terms and privacy', async ({ newPerson, t, axe }) => {
+  const visitor = await newPerson();
+  await visitor.goto('/');
+  await visitor.getByRole('contentinfo').getByRole('link', { name: t('footer.about') }).click();
+  await expect(visitor).toHaveURL(/\/about$/);
+  await expect(visitor.getByRole('heading', { level: 1 })).toBeVisible();
+  await axe(visitor, 'about');
+  await visitor.getByRole('contentinfo').getByRole('link', { name: t('footer.terms') }).click();
+  await expect(visitor).toHaveURL(/\/terms$/);
+  await expect(visitor.getByText('2026-12-26').first()).toBeVisible();
+  await axe(visitor, 'terms');
+});
