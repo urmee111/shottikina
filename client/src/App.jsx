@@ -26,6 +26,8 @@ const EvidencePage = lazy(() => import('@/pages/EvidencePage'));
 const ForensicsPage = lazy(() => import('@/pages/ForensicsPage'));
 const JourneyPage = lazy(() => import('@/pages/JourneyPage'));
 const MethodPage = lazy(() => import('@/pages/MethodPage'));
+const AboutPage = lazy(() => import('@/pages/InfoPages').then(module => ({ default: module.AboutPage })));
+const TermsPage = lazy(() => import('@/pages/InfoPages').then(module => ({ default: module.TermsPage })));
 const PathwaysPage = lazy(() => import('@/pages/PathwaysPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const RiskPage = lazy(() => import('@/pages/RiskPage'));
@@ -73,6 +75,8 @@ function Page({ children }) {
       </main>
       <footer className="print:hidden mx-auto max-w-[1320px] px-4 pt-6 pb-[calc(7rem+var(--tabbar,0px))] text-center text-[11.5px] text-muted-foreground sm:px-8 lg:px-12">
         {t('footer.text')} · <Link className="inline-flex min-h-6 items-center underline underline-offset-4" to="/method">{t('method.title')}</Link>
+        {' · '}<Link className="inline-flex min-h-6 items-center underline underline-offset-4" to="/about">{t('footer.about')}</Link>
+        {' · '}<Link className="inline-flex min-h-6 items-center underline underline-offset-4" to="/terms">{t('footer.terms')}</Link>
       </footer>
       {/* The assistant answers from the person's own records, so it needs an account. */}
       {user && <div className="print:hidden"><PageBoundary fallback={null}><Suspense><RagChatbot key={`chat-${user.id}`} /></Suspense></PageBoundary></div>}
@@ -93,6 +97,8 @@ function PublicShell() {
         <Route path="/guide" element={<GuidePage />} />
         <Route path="/debt" element={<DebtPage />} />
         <Route path="/method" element={<MethodPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         {PROTECTED.map(path => <Route key={path} path={path} element={<ToLogin />} />)}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -130,6 +136,8 @@ function Shell() {
         <Route path="/guide" element={<GuidePage />} />
         <Route path="/debt" element={<DebtPage />} />
         <Route path="/method" element={<MethodPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/admin" element={user.role === 'admin' ? <AdminPage /> : fallback} />
         <Route path="/login" element={<Navigate to={landingFor(user.role, location)} replace />} />
