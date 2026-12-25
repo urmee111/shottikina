@@ -112,7 +112,7 @@ test('the guide names its official sources and its safety card opens offline', a
   await visitor.context().setOffline(true);
   await visitor.goto('/guide');
   await expect(card.getByRole('link', { name: '+66 81 870 8443' })).toBeVisible();
-  await expect(visitor.getByText('16135', { exact: true })).toBeVisible();
+  await expect(card.getByText('16135', { exact: true })).toBeVisible();
   await expect(visitor.getByRole('heading', { name: t('guide.sos.passport') })).toBeVisible();
 
   // A page that was never downloaded says so instead of staying empty, and opens once the internet is back.
