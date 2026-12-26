@@ -46,11 +46,26 @@ test('a text gets the level, the reasons and the official licence status in Bang
   assert.match(reply, new RegExp(labels['scam.level.high']));
   assert.match(reply, new RegExp(labels['scam.code.guarantee']));
   assert.match(reply, /✅ RL1234 \(Test Overseas\)/);
+  assert.doesNotMatch(reply, new RegExp(labels['scam.code.licenceNotFound']), 'a licence active in the registry is not "not found"');
   assert.match(reply, /BMET RAIMS/);
   assert.match(reply, /shottikina\.vercel\.app\/scam-check/);
   assert.match(reply, /\d+\/100/, 'the model line gives its score');
   assert.equal(await chat.answer({ key: 't:1', text: 'hi' }, { db }), chat.help);
   assert.equal(await chat.answer({ key: 't:1' }, { db }), chat.help);
+});
+
+test('a cancelled licence says cancelled, not only expired', async () => {
+  const cancelled = {
+    async query(sql) {
+      if (sql.includes('registry_snapshots')) return { rows: [{ fetched_at: '2026-12-18T00:00:00Z' }] };
+      if (sql.includes('registry_licences')) return { rows: [{ licence_no: 'RL1327', name: 'Old Overseas', status: 'Cancelled', valid_until: '2025-06-07' }] };
+      return { rows: [] };
+    },
+  };
+  const reply = await chat.answer({ key: 't:2', text: 'Saudi visa, RL 1327, 3 lakh taka' }, { db: cancelled });
+  assert.match(reply, /RL1327 \(Old Overseas\): সরকারি তালিকায় অবস্থা "Cancelled", সক্রিয় নয়। মেয়াদও 2025-06-07-এ শেষ হয়েছে।/);
+  assert.match(reply, new RegExp(labels['scam.code.licenceNotVerified']));
+  assert.doesNotMatch(reply, new RegExp(labels['scam.code.licenceNotFound']));
 });
 
 test('WhatsApp: a picture goes to Gemini only after the sender says yes, and every message is answered once', async () => {

@@ -79,6 +79,21 @@ async function lookupLicence(db, licenceNo, now = new Date()) {
   return { synced: true, checkedAt, licence };
 }
 
+// The RL numbers a message quotes (at most three), looked up in the RAIMS copy and shaped like directory rows,
+// so the scam check judges a real licence by the registry instead of calling it "not found" in the demo directory.
+async function registryAgencies(db, text, now = new Date()) {
+  const numbers = [...new Set([...text.matchAll(/\bRL[\s-]?\d{1,5}\b/gi)].map(match => canonicalLicenceNo(match[0])).filter(Boolean))].slice(0, 3);
+  const agencies = [];
+  for (const licenceNo of numbers) {
+    const found = await lookupLicence(db, licenceNo, now);
+    if (!found.synced) break;
+    if (!found.licence) continue;
+    const { directoryStatus } = assessLicence({ status: found.licence.registryStatus, valid_until: found.licence.validUntil }, now);
+    agencies.push({ id: null, name: found.licence.registryName, license_no: licenceNo, status: directoryStatus });
+  }
+  return agencies;
+}
+
 async function checkAgency(db, agencyId, now = new Date()) {
   const { rows: [agency] } = await db.query(
     'SELECT id, name, license_no, status FROM probashi_shield.agencies WHERE id = $1', [agencyId],
@@ -108,4 +123,4 @@ async function checkAgency(db, agencyId, now = new Date()) {
   };
 }
 
-module.exports = { checkAgency, lookupLicence, assessLicence, findOfficialLicence, officialResult, EXPIRY_WARNING_DAYS };
+module.exports = { checkAgency, lookupLicence, registryAgencies, assessLicence, findOfficialLicence, officialResult, EXPIRY_WARNING_DAYS };
