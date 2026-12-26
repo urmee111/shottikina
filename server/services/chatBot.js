@@ -4,8 +4,8 @@
 const { checkMessage, maxLength, minLength } = require('./scamDetector');
 const { reportedContacts } = require('./reportedContacts');
 const { readScreenshotText } = require('./forensicsEngine');
-const { lookupLicence } = require('./agencyRegistry');
-const { canonicalLicenceNo, SOURCE_NAME } = require('./raimsRegistry');
+const { lookupLicence, registryAgencies } = require('./agencyRegistry');
+const { canonicalLicenceNo, isVerifiedStatus, SOURCE_NAME } = require('./raimsRegistry');
 const { anonymise, shareMessage } = require('./sharedMessages');
 const text = require('./whatsappText.json');
 
@@ -51,8 +51,10 @@ function licenceLine(no, found) {
     const until = licence.validUntil ? `, মেয়াদ ${licence.validUntil} পর্যন্ত` : '';
     return `✅ ${no} (${licence.registryName}): সরকারি তালিকায় সক্রিয়${until}।${licence.expiryWarning ? ' মেয়াদ শিগগির শেষ হবে।' : ''}`;
   }
-  if (licence.expired) return `⚠️ ${no} (${licence.registryName}): লাইসেন্সের মেয়াদ ${licence.validUntil}-এ শেষ হয়েছে।`;
-  return `⚠️ ${no} (${licence.registryName}): সরকারি তালিকায় অবস্থা "${licence.registryStatus}", সক্রিয় নয়।`;
+  // A cancelled or suspended licence says so first; "expired" alone is for a licence still listed as active.
+  if (licence.expired && isVerifiedStatus(licence.registryStatus ?? '')) return `⚠️ ${no} (${licence.registryName}): লাইসেন্সের মেয়াদ ${licence.validUntil}-এ শেষ হয়েছে।`;
+  const lapsed = licence.expired && licence.validUntil ? ` মেয়াদও ${licence.validUntil}-এ শেষ হয়েছে।` : '';
+  return `⚠️ ${no} (${licence.registryName}): সরকারি তালিকায় অবস্থা "${licence.registryStatus}", সক্রিয় নয়।${lapsed}`;
 }
 
 // The Bangla answer for one check, with the official licence lines when the message gives RL numbers.
@@ -70,20 +72,21 @@ function formatReply(result, licenceLines = [], checkedAt = null, reported = [])
   ].filter(Boolean).join('\n\n');
 }
 
-async function loadReference(db) {
-  const [{ rows: agencies }, { rows: corridors }] = await Promise.all([
+async function loadReference(db, message) {
+  const [{ rows: directory }, { rows: corridors }, official] = await Promise.all([
     db.query('SELECT id, name, license_no, status FROM probashi_shield.agencies ORDER BY id'),
     db.query(`SELECT id, country, max_legal_fee_bdt, min_expected_salary_bdt, max_expected_salary_bdt
               FROM probashi_shield.corridors ORDER BY id`),
+    registryAgencies(db, message),
   ]);
-  return { agencies, corridors };
+  return { agencies: [...directory, ...official], corridors };
 }
 
 // offer: { key, now } to offer the sender to share the message afterwards.
 async function checkText(body, db, offer = null) {
   const cut = Array.from(body.trim()).slice(0, maxLength).join('');
   if (Array.from(cut).length < minLength) return help;
-  const result = await checkMessage(cut, await loadReference(db));
+  const result = await checkMessage(cut, await loadReference(db, cut));
   const numbers = [...new Set([...cut.matchAll(/\bRL[\s-]?\d{1,5}\b/gi)].map(match => canonicalLicenceNo(match[0])).filter(Boolean))].slice(0, 3);
   const lines = [];
   let checkedAt = null;

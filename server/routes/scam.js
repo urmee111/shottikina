@@ -6,6 +6,7 @@ const { rateLimit } = require('../middleware/rateLimit');
 const { logAudit } = require('../services/auditLogger');
 const { countPublicCheck } = require('../services/publicChecks');
 const { checkMessage, maxLength, minLength } = require('../services/scamDetector');
+const { registryAgencies } = require('../services/agencyRegistry');
 const { readScreenshotText } = require('../services/forensicsEngine');
 const { contactsIn, hashContact, reportedContacts } = require('../services/reportedContacts');
 const { requestError } = require('../services/safetyRecords');
@@ -34,11 +35,14 @@ router.post('/check', authenticateOptional, (req, res, next) => (req.user ? sign
   if (body.useAi && !req.user) {
     return res.status(401).json({ error: 'Sign in to ask Gemini for a second opinion.', code: 'aiNeedsSignIn' });
   }
-  const [{ rows: agencies }, { rows: corridors }] = await Promise.all([
+  const [{ rows: directory }, { rows: corridors }, official] = await Promise.all([
     pool.query('SELECT id, name, license_no, status FROM probashi_shield.agencies ORDER BY id'),
     pool.query(`SELECT id, country, max_legal_fee_bdt, min_expected_salary_bdt, max_expected_salary_bdt
                 FROM probashi_shield.corridors ORDER BY id`),
+    registryAgencies(pool, text),
   ]);
+  // The demo directory first, so its invented agencies keep their own status.
+  const agencies = [...directory, ...official];
   const result = await checkMessage(text, { agencies, corridors, useAi: body.useAi === true });
   result.reported = await reportedContacts(pool, text);
   // What would be kept if the person chooses to share the message: shown to them first, never stored here.
