@@ -20,7 +20,7 @@
   <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-axe-2EAD33?logo=playwright&logoColor=white" alt="Playwright and axe"/></a>
 </p>
 
-**[Demo](#-see-it-work)** · **[Try it](#-try-it-in-two-minutes)** · **[What it does](#-what-it-does)** · **[AI or rules?](#-who-decides-the-ai-or-the-rules)** · **[Benchmark](#-how-well-does-the-scam-check-work)** · **[Safety](#-how-workers-data-is-protected)** · **[Run it](#%EF%B8%8F-run-it-yourself)** · **[Sources](#-where-the-facts-come-from)** · **[Submission](HACKATHON_SUBMISSION.md)**
+**[Demo video](https://youtu.be/m9LN-Ki2cc4)** · **[Try it](#-try-it-in-two-minutes)** · **[What it does](#-what-it-does)** · **[AI or rules?](#-who-decides-the-ai-or-the-rules)** · **[Benchmark](#-how-well-does-the-scam-check-work)** · **[Safety](#-how-workers-data-is-protected)** · **[Run it](#%EF%B8%8F-run-it-yourself)** · **[Sources](#-where-the-facts-come-from)** · **[Submission](HACKATHON_SUBMISSION.md)**
 
 </div>
 
@@ -32,9 +32,11 @@
 
 <div align="center">
 
-<a href="https://shottikina.vercel.app/scam-check"><img src="assets/demo-preview.webp" alt="A run on the live site in Bangla: a message asking Tk 4,50,000 for Malaysia and naming agency RL-9911 is typed in, checked, and marked high risk with five reasons" width="85%"/></a>
+<a href="https://youtu.be/m9LN-Ki2cc4"><img src="assets/demo-preview.webp" alt="A run on the live site in Bangla: a message asking Tk 4,50,000 for Malaysia and naming agency RL-9911 is typed in, checked, and marked high risk with five reasons" width="85%"/></a>
 
-<sub>A real run on the live site, in Bangla. The three-minute demo video will be linked here.</sub>
+<a href="https://youtu.be/m9LN-Ki2cc4"><img src="https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20demo-3%20minutes-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the three-minute demo on YouTube"/></a>
+
+<sub>Above: a real run on the live site, in Bangla. Click it or the button for the full demo video.</sub>
 
 </div>
 
