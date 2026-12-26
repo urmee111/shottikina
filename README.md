@@ -77,6 +77,21 @@
 | 👷 **Karim** (second worker) | That one worker cannot open another worker's records (403) |
 | 👪 **Fatema** (nominee) | Rahim's shared journey and its alerts, read-only |
 
+<details>
+<summary>🛡️ <b>The admin panel</b> (staff only, not in the demo video)</summary>
+
+An administrator signs in like anyone else and gets an **Admin** link in the menu.
+
+- **Admin command center.** Live counts of users, journeys, audits and verdicts, agencies under review and flagged or revoked agencies. Security alerts, and the audit and security log, filtered by action.
+- **Agency licences.** Changing a licence runs the threat response on every journey before departure: agency verification fails, later stages reopen, payments freeze, and the worker, nominee and caseworker are alerted. Restoring the licence reverses it.
+- **Corridor fee rules.** Correct a fee cap, risk level or citation. The next audit uses the change.
+- **Repeated fraud.** A reported scam number or link warns other people only after an administrator approves it and enough different accounts have reported it.
+- **Reports and complaints.** Review workers' agency reports, confirm agency representatives and assign a caseworker to each complaint.
+
+Every change an administrator makes is audit-logged. Staff accounts are private: judges get a staff login in the Devpost testing instructions, never in this public file.
+
+</details>
+
 You can also message the Telegram bot **[@ShottiKinaBot](https://t.me/ShottiKinaBot)** in Bangla. The [demo script](HACKATHON_SUBMISSION.md#three-minute-demo-script) gives the full walkthrough.
 
 ```mermaid
