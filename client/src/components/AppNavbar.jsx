@@ -74,7 +74,7 @@ export default function AppNavbar() {
             <ThemeToggle tone="dark" />
           </div>
           {!user ? (
-            <NavLink to="/login" className="inline-flex h-10 items-center rounded-lg bg-gold px-4 text-sm font-semibold whitespace-nowrap text-[#10241C] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{t('login.signIn')}</NavLink>
+            <NavLink to="/login" className="inline-flex h-8 items-center rounded-md bg-gold px-3 text-[13px] font-semibold whitespace-nowrap text-[#10241C] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{t('login.signIn')}</NavLink>
           ) : <DropdownMenu>
             <DropdownMenuTrigger className="flex h-11 items-center gap-2.5 rounded-lg px-1.5 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-gold" aria-label={t('header.menu')}>
               <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-[#1F6B4C] font-heading text-[13px] font-bold">{initials(user.name)}</span>
