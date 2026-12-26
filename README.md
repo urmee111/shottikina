@@ -7,17 +7,17 @@
 <p>
   <a href="https://shottikina.vercel.app/"><img src="https://img.shields.io/badge/live-shottikina.vercel.app-2dd4a7?style=for-the-badge" alt="Live app"/></a>
   <a href="https://github.com/urmee111/shottikina/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/urmee111/shottikina/test.yml?branch=main&style=for-the-badge&label=tests" alt="Tests on main"/></a>
-  <img src="https://img.shields.io/badge/Bangla%20first-%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006a4e?style=for-the-badge" alt="Bangla first"/>
-  <img src="https://img.shields.io/badge/helpline-16135-ef476f?style=for-the-badge" alt="Government helpline 16135"/>
+  <a href="https://shottikina.vercel.app/"><img src="https://img.shields.io/badge/Bangla%20first-%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006a4e?style=for-the-badge" alt="Bangla first"/></a>
+  <a href="https://probashi.gov.bd/pages/static-pages/694032d735ce18e1c056340d"><img src="https://img.shields.io/badge/helpline-16135-ef476f?style=for-the-badge" alt="Government helpline 16135"/></a>
 </p>
 <p>
-  <img src="https://img.shields.io/badge/React%2019-Vite-61DAFB?logo=react&logoColor=black" alt="React 19 and Vite"/>
-  <img src="https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind v4"/>
-  <img src="https://img.shields.io/badge/Node%2024-Express%205-339933?logo=nodedotjs&logoColor=white" alt="Node 24 and Express 5"/>
-  <img src="https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL on Supabase"/>
-  <img src="https://img.shields.io/badge/Gemini-opt--in-8E75B2?logo=googlegemini&logoColor=white" alt="Gemini, opt-in"/>
-  <img src="https://img.shields.io/badge/Telegram-@ShottiKinaBot-26A5E4?logo=telegram&logoColor=white" alt="Telegram bot"/>
-  <img src="https://img.shields.io/badge/Playwright-axe-2EAD33?logo=playwright&logoColor=white" alt="Playwright and axe"/>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React%2019-Vite-61DAFB?logo=react&logoColor=black" alt="React 19 and Vite"/></a>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind v4"/></a>
+  <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/Node%2024-Express%205-339933?logo=nodedotjs&logoColor=white" alt="Node 24 and Express 5"/></a>
+  <a href="https://supabase.com/"><img src="https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL on Supabase"/></a>
+  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-opt--in-8E75B2?logo=googlegemini&logoColor=white" alt="Gemini, opt-in"/></a>
+  <a href="https://t.me/ShottiKinaBot"><img src="https://img.shields.io/badge/Telegram-@ShottiKinaBot-26A5E4?logo=telegram&logoColor=white" alt="Telegram bot"/></a>
+  <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-axe-2EAD33?logo=playwright&logoColor=white" alt="Playwright and axe"/></a>
 </p>
 
 **[Try it](#-try-it-in-two-minutes)** · **[What it does](#-what-it-does)** · **[AI or rules?](#-who-decides-the-ai-or-the-rules)** · **[Benchmark](#-how-well-does-the-scam-check-work)** · **[Safety](#-how-workers-data-is-protected)** · **[Run it](#%EF%B8%8F-run-it-yourself)** · **[Sources](#-where-the-facts-come-from)** · **[Submission](HACKATHON_SUBMISSION.md)**
