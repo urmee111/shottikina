@@ -15,7 +15,7 @@ Submission draft for **GenHacks Open** on Devpost. Each section below matches a 
 | Kaggle notebook | https://www.kaggle.com/code/nowshinanamikaurmee/shottikina-how-well-does-the-scam-check-work |
 | Kaggle dataset | https://www.kaggle.com/datasets/nowshinanamikaurmee/shottikina-scam-benchmark |
 | Telegram bot | https://t.me/ShottiKinaBot (send it a recruitment message) |
-| Video | Record a walkthrough of the current build (script below) and add the link here. |
+| Video | https://youtu.be/m9LN-Ki2cc4 |
 
 ## Try it
 
