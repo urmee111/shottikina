@@ -66,7 +66,8 @@ export default function AppNavbar() {
     <header className="print:hidden sticky top-0 z-40 border-b border-gold/30 bg-ink text-[#EDEFE4]">
       <div className="mx-auto flex max-w-[1320px] items-center gap-4 px-4 py-3 md:gap-9 sm:px-8 md:py-[18px] lg:px-12">
         <NavLink to={user ? homeFor(user.role) : '/'} aria-label="সত্যি কিনা · ShottiKina" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-gold"><Brand /></NavLink>
-        <nav className="hidden items-center gap-4 min-[1600px]:flex" aria-label={t('nav.main')}><NavItems role={user?.role} /></nav>
+        {/* Signed in there are up to eleven links, more than the 1320 px row holds, so they always take the second row. */}
+        {!user && <nav className="hidden items-center gap-4 lg:flex" aria-label={t('nav.main')}><NavItems /></nav>}
 
         <div className="ml-auto flex items-center gap-1 sm:gap-5">
           <div className="flex items-center gap-1">
@@ -103,7 +104,7 @@ export default function AppNavbar() {
         </div>
       </div>
       {/* On phones a visitor has these same links in the tab bar. */}
-      <div className={cn('border-t border-white/10 min-[1600px]:hidden', !user && 'max-sm:hidden')}>
+      <div className={cn('border-t border-white/10', !user && 'max-sm:hidden lg:hidden')}>
         {/* Same container as the logo and the page, so the links line up with them. */}
         <nav className="mx-auto flex max-w-[1320px] gap-5 overflow-x-auto px-4 sm:px-8 lg:px-12 [&_a]:h-11" aria-label={t('nav.main')}><NavItems role={user?.role} /></nav>
       </div>
