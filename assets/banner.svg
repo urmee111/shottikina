@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="ShottiKina banner: a recruitment message arrives on a phone, is checked and marked high risk, then a worker's journey moves from the agency check to the flight">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8f1"/><stop offset="1" stop-color="#f1ece1"/></linearGradient>
-<linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4a7" stop-opacity="0"/><stop offset=".5" stop-color="#2dd4a7" stop-opacity=".9"/><stop offset="1" stop-color="#2dd4a7" stop-opacity="0"/></linearGradient>
+<linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f9b74" stop-opacity="0"/><stop offset=".5" stop-color="#0f9b74" stop-opacity=".9"/><stop offset="1" stop-color="#0f9b74" stop-opacity="0"/></linearGradient>
 <style>
 .t{font-family:'Noto Sans Bengali','Hind Siliguri','Segoe UI',sans-serif;fill:#0f2e24}
 .m{font-family:'Segoe UI',Roboto,Arial,sans-serif}
@@ -53,21 +53,21 @@
 
 <!-- phone -->
 <g transform="translate(760 24)">
-<rect width="300" height="312" rx="30" fill="#0f172a" stroke="#2dd4a7" stroke-opacity=".5" stroke-width="2"/>
-<rect x="16" y="18" width="268" height="276" rx="18" fill="#101c2c"/>
-<text x="34" y="46" class="m" font-size="13" fill="#9cc9b9">New message</text>
+<rect width="300" height="312" rx="30" fill="#fffdf8" stroke="#0f8a68" stroke-opacity=".35" stroke-width="2"/>
+<rect x="16" y="18" width="268" height="276" rx="18" fill="#f5f1e8"/>
+<text x="34" y="46" class="m" font-size="13" fill="#4f6f63">New message</text>
 <g class="b1">
-<rect x="30" y="58" width="240" height="96" rx="14" fill="#1e293b"/>
-<text x="46" y="84" class="m" font-size="14" fill="#e2e8f0">Malaysia jete 450000 taka</text>
-<text x="46" y="106" class="m" font-size="14" fill="#e2e8f0">chaitese, RL-9911 agency</text>
-<text x="46" y="128" class="m" font-size="14" fill="#e2e8f0">ki safe? WhatsApp korun</text>
+<rect x="30" y="58" width="240" height="96" rx="14" fill="#e6eee8"/>
+<text x="46" y="84" class="m" font-size="14" fill="#1f2d27">Malaysia jete 450000 taka</text>
+<text x="46" y="106" class="m" font-size="14" fill="#1f2d27">chaitese, RL-9911 agency</text>
+<text x="46" y="128" class="m" font-size="14" fill="#1f2d27">ki safe? WhatsApp korun</text>
 </g>
 <rect class="scan" x="30" y="52" width="240" height="4" fill="url(#glow)"/>
-<g class="stamp"><rect x="150" y="140" width="118" height="36" rx="6" fill="none" stroke="#ef476f" stroke-width="3"/><text x="209" y="164" text-anchor="middle" class="m" font-size="16" font-weight="800" fill="#ef476f">HIGH RISK</text></g>
-<g class="m" font-size="13" fill="#fca5b5">
-<g class="r1"><circle cx="40" cy="206" r="4" fill="#ef476f"/><text x="52" y="211">Fee far above the Tk 78,990 cap</text></g>
-<g class="r2"><circle cx="40" cy="232" r="4" fill="#ef476f"/><text x="52" y="237">Agency RL-9911 is flagged</text></g>
-<g class="r3"><circle cx="40" cy="258" r="4" fill="#ef476f"/><text x="52" y="263">Moves you to a private chat</text></g>
+<g class="stamp"><rect x="150" y="140" width="118" height="36" rx="6" fill="none" stroke="#d62f57" stroke-width="3"/><text x="209" y="164" text-anchor="middle" class="m" font-size="16" font-weight="800" fill="#d62f57">HIGH RISK</text></g>
+<g class="m" font-size="13" fill="#b4233f">
+<g class="r1"><circle cx="40" cy="206" r="4" fill="#d62f57"/><text x="52" y="211">Fee far above the Tk 78,990 cap</text></g>
+<g class="r2"><circle cx="40" cy="232" r="4" fill="#d62f57"/><text x="52" y="237">Agency RL-9911 is flagged</text></g>
+<g class="r3"><circle cx="40" cy="258" r="4" fill="#d62f57"/><text x="52" y="263">Moves you to a private chat</text></g>
 </g>
 </g>
 </svg>
