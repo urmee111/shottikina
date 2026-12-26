@@ -57,7 +57,8 @@ export default function OfficialLicenceCheck() {
               {licence.verified ? <BadgeCheck aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
               <AlertTitle>{licence.licenceNo} · {licence.registryName} · {licence.registryStatus}</AlertTitle>
               <AlertDescription>
-                <p>{licence.verified ? t('lic.ok') : licence.expired ? t('lic.expired') : t('lic.notOk', { status: licence.registryStatus })}</p>
+                {/* A cancelled or suspended licence says so first; "expired" alone is for one still listed as active. */}
+                <p>{licence.verified ? t('lic.ok') : licence.expired && licence.registryStatus.trim().toLowerCase() === 'active' ? t('lic.expired') : t('lic.notOk', { status: licence.registryStatus })}</p>
                 {licence.validUntil && <p>{t('lic.validUntil', { date: formatDate(licence.validUntil) })}</p>}
                 {licence.expiryWarning && <p className="font-medium">{t('lic.expiresSoon', { days: licence.expiresInDays })}</p>}
                 {licence.stale && <p className="font-medium">{t('lic.stale')}</p>}

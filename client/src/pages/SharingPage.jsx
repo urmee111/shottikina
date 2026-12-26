@@ -100,7 +100,7 @@ export default function SharingPage() {
             <CardHeader><CardTitle role="heading" aria-level={3}>{journey.country}</CardTitle><CardDescription>{t(`journeyStatus.${journey.overall_status}`)}</CardDescription></CardHeader>
             <CardContent>
               {journey.updated_since_consent && <p className="mb-2 rounded bg-gold/10 p-2 text-sm text-amber-fg">
-                {t('s.rollbackNotice', { date: new Date(journey.updated_since_consent).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB') })}
+                {t(journey.overall_status === 'blocked_recovery' ? 's.blockedNotice' : 's.rollbackNotice', { date: new Date(journey.updated_since_consent).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB') })}
               </p>}
               <ol className="space-y-2">
                 {journey.steps?.map(step => <li key={step.step_order} className="flex items-center justify-between gap-2 text-sm">
