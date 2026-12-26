@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="ShottiKina banner: a recruitment message arrives on a phone, is checked and marked high risk, then a worker's journey moves from the agency check to the flight">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d2e"/><stop offset="1" stop-color="#062019"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8f1"/><stop offset="1" stop-color="#f1ece1"/></linearGradient>
 <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4a7" stop-opacity="0"/><stop offset=".5" stop-color="#2dd4a7" stop-opacity=".9"/><stop offset="1" stop-color="#2dd4a7" stop-opacity="0"/></linearGradient>
 <style>
-.t{font-family:'Noto Sans Bengali','Hind Siliguri','Segoe UI',sans-serif;fill:#fff}
+.t{font-family:'Noto Sans Bengali','Hind Siliguri','Segoe UI',sans-serif;fill:#0f2e24}
 .m{font-family:'Segoe UI',Roboto,Arial,sans-serif}
 @keyframes rise{0%,8%{opacity:0;transform:translateY(14px)}16%,100%{opacity:1;transform:translateY(0)}}
 @keyframes scan{0%,20%{transform:translateY(0);opacity:0}24%{opacity:1}44%{transform:translateY(120px);opacity:1}48%,100%{transform:translateY(120px);opacity:0}}
 @keyframes stamp{0%,46%{opacity:0;transform:scale(1.8) rotate(-12deg)}52%,100%{opacity:1;transform:scale(1) rotate(-8deg)}}
 @keyframes reason{0%,54%{opacity:0;transform:translateX(-10px)}60%,100%{opacity:1;transform:translateX(0)}}
-@keyframes dot{0%,62%{fill:#24433a}70%,100%{fill:#2dd4a7}}
+@keyframes dot{0%,62%{fill:#d6e0da}70%,100%{fill:#0f9b74}}
 @keyframes plane{0%,86%{transform:translate(0,0);opacity:0}90%{opacity:1}100%{transform:translate(60px,-28px);opacity:1}}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
 .b1{animation:rise 8s ease-out infinite}
@@ -30,25 +30,25 @@
 </style>
 </defs>
 <rect width="1200" height="360" fill="url(#sky)"/>
-<g opacity=".08" stroke="#fff"><path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200M0 300H1200"/></g>
+<g opacity=".07" stroke="#0f2e24"><path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200M0 300H1200"/></g>
 
 <!-- title -->
 <text x="60" y="92" class="t" font-size="50" font-weight="700">সত্যি কিনা</text>
-<text x="60" y="140" class="m" font-size="40" font-weight="700" fill="#2dd4a7">ShottiKina</text>
-<text x="60" y="184" class="t" font-size="22" fill="#cde9df">টাকা দেওয়ার আগে যাচাই, যাত্রার শেষ পর্যন্ত পাশে।</text>
-<text x="60" y="214" class="m" font-size="18" fill="#9cc9b9">Check the offer. Protect the journey. Keep the evidence.</text>
-<g class="m" font-size="14" fill="#cde9df"><circle cx="66" cy="246" r="5" fill="#2dd4a7" class="live"/><text x="80" y="251">live · shottikina.vercel.app · helpline 16135</text></g>
+<text x="60" y="140" class="m" font-size="40" font-weight="700" fill="#0f8a68">ShottiKina</text>
+<text x="60" y="184" class="t" font-size="22" fill="#24453a">টাকা দেওয়ার আগে যাচাই, যাত্রার শেষ পর্যন্ত পাশে।</text>
+<text x="60" y="214" class="m" font-size="18" fill="#4f6f63">Check the offer. Protect the journey. Keep the evidence.</text>
+<g class="m" font-size="14" fill="#24453a"><circle cx="66" cy="246" r="5" fill="#0f9b74" class="live"/><text x="80" y="251">live · shottikina.vercel.app · helpline 16135</text></g>
 
 <!-- journey line -->
-<g class="m" font-size="12" fill="#9cc9b9">
-<path d="M70 312H560" stroke="#24433a" stroke-width="4" stroke-linecap="round"/>
+<g class="m" font-size="12" fill="#4f6f63">
+<path d="M70 312H560" stroke="#d6e0da" stroke-width="4" stroke-linecap="round"/>
 <circle cx="70" cy="312" r="9" class="s1"/><text x="70" y="340" text-anchor="middle">Agency</text>
 <circle cx="168" cy="312" r="9" class="s2"/><text x="168" y="340" text-anchor="middle">Medical</text>
 <circle cx="266" cy="312" r="9" class="s3"/><text x="266" y="340" text-anchor="middle">Police</text>
 <circle cx="364" cy="312" r="9" class="s4"/><text x="364" y="340" text-anchor="middle">Training</text>
 <circle cx="462" cy="312" r="9" class="s5"/><text x="462" y="340" text-anchor="middle">Visa</text>
 <circle cx="560" cy="312" r="9" class="s6"/><text x="560" y="340" text-anchor="middle">Flight</text>
-<path class="plane" d="M572 300l22-6-6 7 10 3-2 3-10-2-5 7-3-1 2-8-8-1z" fill="#ffd166"/>
+<path class="plane" d="M572 300l22-6-6 7 10 3-2 3-10-2-5 7-3-1 2-8-8-1z" fill="#e09f00"/>
 </g>
 
 <!-- phone -->
