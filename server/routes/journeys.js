@@ -389,7 +389,7 @@ router.get('/', requireRole('worker', 'admin'), async (req, res) => {
 
 function loadAlerts(journeyId) {
   return pool.query(
-    `SELECT id, action, details, created_at FROM probashi_shield.audit_logs
+    `SELECT id, action, entity_id, details, created_at FROM probashi_shield.audit_logs
      WHERE entity_type = 'journey' AND entity_id = $1 AND action = ANY($2::text[])
      ORDER BY created_at DESC, id DESC LIMIT 20`,
     [journeyId, alertActions],

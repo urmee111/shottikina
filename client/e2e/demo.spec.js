@@ -222,7 +222,7 @@ test('original proposal demo: offer, audit, pathways, journey, expiry, alerts, c
   await test.step('9. the authorized nominee sees the alert', async () => {
     await fatema.reload();
     await expect(fatema.getByText(t('journeyStatus.blocked_recovery')).first()).toBeVisible();
-    await expect(fatema.getByText(tx('s.rollbackNotice'))).toBeVisible();
+    await expect(fatema.getByText(tx('s.blockedNotice'))).toBeVisible();
   });
 
   await test.step('10. the assigned caseworker receives an alert', async () => {

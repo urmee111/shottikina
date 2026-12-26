@@ -69,6 +69,10 @@ test('the licence check is open, and still answers when the count cannot be save
   assert.equal(listed.status, 200);
   assert.equal((await listed.json()).licence.verified, true);
   assert.equal((await fetch(`${base}/directory/licences/RL7777`)).status, 404);
+  for (const bare of ['1', '0001', encodeURIComponent('০০০১')]) {
+    assert.equal((await (await fetch(`${base}/directory/licences/${bare}`)).json()).licence?.licenceNo, 'RL0001', bare);
+  }
+  assert.equal((await fetch(`${base}/directory/licences/abc`)).status, 400);
   countingFails = false;
 });
 

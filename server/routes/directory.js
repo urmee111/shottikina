@@ -134,7 +134,9 @@ router.get('/corridors', async (req, res) => {
 // made without signing in are counted (a total only).
 router.get('/licences/:licenceNo', rateLimit({ limit: 60, windowMs: 60_000 }), async (req, res) => {
   const anonymous = req.get('Authorization') === undefined;
-  const licenceNo = canonicalLicenceNo(req.params.licenceNo);
+  // Here a bare number, in Bangla or ASCII digits, means an RL number; the message scanner still needs "RL".
+  const typed = req.params.licenceNo.trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 0x09e6));
+  const licenceNo = canonicalLicenceNo(/^\d{1,6}$/.test(typed) ? `RL${typed}` : typed);
   if (!licenceNo) return res.status(400).json({ error: 'Give a recruiting licence number such as RL1234.' });
   const { synced, checkedAt, licence } = await lookupLicence(pool, licenceNo);
   if (!synced) return res.status(503).json({ error: 'The official registry has not been synced yet.', code: 'registryNotSynced' });

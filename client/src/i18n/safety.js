@@ -77,6 +77,7 @@ const messages = {
   codeOnce: ['Share this code with the intended person privately. It expires in two days and is shown only here.', 'কোডটি নির্ধারিত ব্যক্তিকে গোপনে দিন। দুই দিনে মেয়াদ শেষ হবে এবং কোডটি শুধু এখানেই দেখা যাবে।'],
   acceptedNotice: ['Invitation accepted. See the shared journey below.', 'আমন্ত্রণ গ্রহণ করা হয়েছে। ভাগ করা যাত্রা নিচে দেখুন।'],
   revokedNotice: ['Access revoked.', 'অনুমতি বাতিল হয়েছে।'], rollbackNotice: ['Latest journey recovery update: {date}', 'সর্বশেষ যাত্রা পুনরুদ্ধার আপডেট: {date}'],
+  blockedNotice: ['Journey blocked: a clearance expired, so later steps and payments wait until it is renewed. Updated {date}', 'যাত্রা আটকে আছে: একটি ছাড়পত্রের মেয়াদ শেষ, তাই নবায়ন না হওয়া পর্যন্ত পরের ধাপ আর পেমেন্ট থেমে থাকবে। হালনাগাদ: {date}'],
   choose: ['Choose an option', 'একটি বিকল্প বেছে নিন'], refresh: ['Refresh', 'হালনাগাদ করুন'], loading: ['Loading…', 'লোড হচ্ছে…'],
   error: ['Could not complete the request. Try again.', 'অনুরোধ সম্পন্ন হয়নি। আবার চেষ্টা করুন।'],
   evidenceType: ['Choose one PDF, JPEG, or PNG file.', 'একটি PDF, JPEG বা PNG ফাইল বেছে নিন।'], evidenceSize: ['The file is larger than 2 MB.', 'ফাইলটি ২ এমবির চেয়ে বড়।'],
