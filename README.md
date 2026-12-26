@@ -2,10 +2,10 @@
 
 <img src="assets/banner.svg" alt="ShottiKina banner: a recruitment message is checked and marked high risk, then a worker's journey moves from the agency check to the flight" width="100%"/>
 
-<a href="https://shottikina.vercel.app/"><img src="https://readme-typing-svg.demolab.com?font=Noto+Sans+Bengali&weight=600&size=22&pause=1300&color=2DD4A7&center=true&vCenter=true&width=760&lines=Paste+a+job+offer.+See+the+warning+signs+in+Bangla.;Check+the+licence+in+the+BMET+registry.;A+clearance+lapses?+The+payment+waits.;Your+family+follows+along%2C+by+your+consent.;Abroad:+log+your+pay%2C+see+what+is+owed." alt="Typing animation: what ShottiKina does"/></a>
+<a href="https://shottikina.vercel.app/"><img src="https://readme-typing-svg.demolab.com?font=Noto+Sans+Bengali&weight=600&size=22&pause=1300&color=0F8A68&center=true&vCenter=true&width=760&lines=Paste+a+job+offer.+See+the+warning+signs+in+Bangla.;Check+the+licence+in+the+BMET+registry.;A+clearance+lapses?+The+payment+waits.;Your+family+follows+along%2C+by+your+consent.;Abroad:+log+your+pay%2C+see+what+is+owed." alt="Typing animation: what ShottiKina does"/></a>
 
 <p>
-  <a href="https://shottikina.vercel.app/"><img src="https://img.shields.io/badge/live-shottikina.vercel.app-2dd4a7?style=for-the-badge" alt="Live app"/></a>
+  <a href="https://shottikina.vercel.app/"><img src="https://img.shields.io/badge/live-shottikina.vercel.app-0f8a68?style=for-the-badge" alt="Live app"/></a>
   <a href="https://github.com/urmee111/shottikina/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/urmee111/shottikina/test.yml?branch=main&style=for-the-badge&label=tests" alt="Tests on main"/></a>
   <a href="https://shottikina.vercel.app/"><img src="https://img.shields.io/badge/Bangla%20first-%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006a4e?style=for-the-badge" alt="Bangla first"/></a>
   <a href="https://probashi.gov.bd/pages/static-pages/694032d735ce18e1c056340d"><img src="https://img.shields.io/badge/helpline-16135-ef476f?style=for-the-badge" alt="Government helpline 16135"/></a>
